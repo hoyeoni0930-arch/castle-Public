@@ -680,8 +680,8 @@ function lateJoin(q){const ch=clamp(q.presence.ch|0,0,HEROES.length-1),p={lives:
   ox:null,vx:0,vy:0,x:W/2,y:H-150,inv:3,down:0,rev:0,cd:0,dodge:0,heal:0,fx:[0,0,0,0],sk:0,sc:null,gt:10,sg:99,fh:0,pa:1};G.p[q.peer]=p;p.hp=maxHp(p)}
 // friends' positions and buttons arrive through presence
 function readInputs(){
- if(room&&!G.tut&&!G.over)for(const q of peers())if(!q.sameTab&&!G.p[q.peer])lateJoin(q);
- for(const q of peers()){const id=q.sameTab?myId:q.peer,p=G.p[id],s=q.sameTab?{g:G.id,st:meStage,x:me.x,y:me.y,h:hold?1:0,dc:me.dc,sc:me.sc,am:me.am}:q.presence;if(!p||p.ai)continue;if(s.g!==G.id)continue;
+ if(room&&!G.tut&&!G.over)for(const q of peers())if(!q.sameTab&&!G.p[q.peer]&&q.presence.out!==G.id)lateJoin(q);
+ for(const q of peers()){if(!q.sameTab&&q.presence.out===G.id&&G.p[q.peer])G.p[q.peer].ai=true;const id=q.sameTab?myId:q.peer,p=G.p[id],s=q.sameTab?{g:G.id,st:meStage,x:me.x,y:me.y,h:hold?1:0,dc:me.dc,sc:me.sc,am:me.am}:q.presence;if(!p||p.ai)continue;if(s.g!==G.id)continue;
   if(!p.down&&s.st===G.stage){p.x=clamp(+s.x||p.x,R,W-R);p.y=clamp(+s.y||p.y,R,H-R)}if(s.pk&&s.pk[0]===G.stage&&G.phase)applyCard(p,s.pk[1]|0);p.hold=s.h?1:0;p.am=Number.isFinite(s.am)?s.am:null;if(p.dc!==null&&s.dc!==p.dc)p.inv=Math.max(p.inv,.4);p.dc=s.dc;if(p.sc!==null&&s.sc!==p.sc)useSkill(p);p.sc=s.sc}
  if(!room||!peers().length){const p=G.p[myId];if(p){if(!p.down&&meStage===G.stage){p.x=me.x;p.y=me.y}p.hold=hold?1:0;p.am=me.am;if(p.dc!==null&&me.dc!==p.dc)p.inv=Math.max(p.inv,.4);p.dc=me.dc;if(p.sc!==null&&me.sc!==p.sc)useSkill(p);p.sc=me.sc}}
  // someone who closed the page is taken over by the computer
@@ -769,6 +769,13 @@ const mineNow=()=>view?.p.find(p=>p[0]===myId);
 function skill(){const m=mineNow();if(playing&&!view.pz&&m&&!m[6]&&!view.ph&&m[14]<=0)me.sc++}
 const muteAt=()=>[24,vh<600?vh-22:vh-26,18];
 const pauseAt=()=>[68,muteAt()[1],18];
+// back to the first screen: pressed twice, so a slip of the thumb does not end a run
+const homeAt=()=>[isHost()?112:68,muteAt()[1],18];
+let homeArmed=0,leftGame=null;
+function goHome(){
+ if(view){const cleared=view.st-1;if(!view.tu&&cleared>+(localStore('bossBest')||0))localStore('bossBest',cleared);shownEnd=view.id}
+ if(isHost()){G=null;lastRun=null;room?.presence({w:null})}else{leftGame=view?.id??null;room?.presence({g:null,out:leftGame,w:null})}
+ playing=false;view=null;pickKey=null;hold=false;homeArmed=0;endAt=0;cry=null;fx=[];$('pick').hidden=true;$('result').replaceChildren();$('menu').hidden=false;menu()}
 function togglePause(){if(!playing||!isHost()||!G||G.over||view?.tu===7)return;G.paused=!G.paused;hold=false;stick=null;view=snapshot()}
 const myUp=i=>+(view?.p.find(p=>p[0]===myId)?.[10]?.[i])||0;
 function roll(){if(!playing||view?.pz||me.roll>0||me.cool>0)return;me.roll=.2;me.cool=1.6*(1-.25*Math.min(2,myUp(3)))*(mineNow()?.[16]%4===0?.7:1);me.dc++;const l=Math.hypot(me.mx||0,me.my||0);if(l>.1){me.rx=me.mx/l;me.ry=me.my/l}}
@@ -779,6 +786,7 @@ let holdId=null;
 cv.addEventListener('pointerdown',e=>{const[a,d,k]=buttons(),hit=([x,y,r])=>Math.hypot(e.clientX-x,e.clientY-y)<r+6;
  if(view?.tu&&isHost()&&hit([...skipAt(),30])){start(1);return}
  if(hit(muteAt())){muted=!muted;localStore('bossMute',muted?'1':'0');return}
+ if(playing&&hit(homeAt())){if(performance.now()-homeArmed<2500)goHome();else homeArmed=performance.now();return}
  if(playing&&isHost()&&hit(pauseAt())){togglePause();return}
  if(view?.pz){togglePause();return}
  if(hit(k)||e.button===2){skill();return}
@@ -1327,6 +1335,8 @@ function draw(dt){frame=dt;
  if(matchMedia('(pointer:fine)').matches){label('클릭',a[0],a[1]-a[2]-9,12,'#ffe95a');label('Space',d[0],d[1]-d[2]-9,12,'#ffe95a');label('Q / 우클릭',k[0],k[1]-k[2]-9,12,'#ffe95a')}
  const[mx,my,mr]=muteAt();circ(mx,my,mr,'#221d38','#fff4',2);label(muted?'🔇':'🔊',mx,my,18);
  if(isHost()){const[px,py,pr]=pauseAt();circ(px,py,pr,'#221d38','#fff4',2);label(v.pz?'▶':'⏸',px,py,18)}
+ const home=()=>{const[hx,hy,hr]=homeAt(),armed=performance.now()-homeArmed<2500;circ(hx,hy,hr,armed?'#b8284a':'#221d38','#fff4',2);label('🏠',hx,hy,18);if(armed)label('한 번 더 누르면 처음 화면',Math.max(hx,96),hy-34,14,'#ffe95a')};
+ home();
  if(v.pz){g.fillStyle='#05030acc';g.fillRect(0,0,vw,my-30);label('⏸ 일시정지',vw/2,vh*.4,40,'#ffe95a');label(isHost()?'화면을 누르거나 P 키를 누르면 계속해요':'방장이 잠시 멈췄어요',vw/2,vh*.4+46,Math.min(17,vw/24),'#fff')}
  if(stick){circ(stick.x,stick.y,44,null,'#fff8');const m=Math.max(44,Math.hypot(stick.dx,stick.dy));circ(stick.x+stick.dx*44/m,stick.y+stick.dy*44/m,18,'#fff9')}
 }
