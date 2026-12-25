@@ -231,7 +231,7 @@ let lastRun=null;
 const SKILLS=[['⛓️','사슬 묶기',13],['🌋','지진 강타',10],['🌠','화살 폭우',10],['💣','대포 한 방',11],['✨','수호 결계',15],['☄️','운석 낙하',11],['⚔️','성검 일섬',9]];
 const skillMax=p=>Math.max(4,SKILLS[p.role][2]-(p.role===0?1.5*p.up[4]:0))/(1+.15*p.up[1])*(1-.08*p.up[8])*(p.it?.includes('haste')?.55:1);
 // each hero: name, weapon role, cloth colour
-const HEROES=[['사슬 사냥꾼',0,'#7a4bc0'],['바이킹 전사',3,'#3d6b57'],['아서왕',6,'#2f5fc4'],['철벽 장군',4,'#b03a48'],['맥아더 장군',3,'#7c7a48'],['대마법사 멀린',5,'#4636a8'],['주몽',2,'#c0392b'],['천둥 장사',1,'#d07a1e'],['마녀 모건',5,'#8e1f5e'],['그림자 닌자',2,'#2b2b3f'],['폭탄 장인',3,'#b8621e'],['도깨비 도사',5,'#1f8a7a'],['명왕 하데스',5,'#1a1430'],['요정 블로썸',5,'#3aa86a'],['켄타우로스 키론',6,'#8a4f28']];
+const HEROES=[['사슬 사냥꾼',0,'#7a4bc0'],['바이킹 전사',3,'#3d6b57'],['아서왕',6,'#2f5fc4'],['철벽 장군',4,'#b03a48'],['기갑 장군',3,'#7c7a48'],['대마법사 멀린',5,'#4636a8'],['주몽',2,'#c0392b'],['천둥 장사',1,'#d07a1e'],['마녀 모건',5,'#8e1f5e'],['그림자 닌자',2,'#2b2b3f'],['폭탄 장인',3,'#b8621e'],['도깨비 도사',5,'#1f8a7a'],['명왕 하데스',5,'#1a1430'],['꽃잎 요정',5,'#3aa86a'],['켄타우로스 키론',6,'#8a4f28']];
 function heldWeapon(c,role,st,ch){const edge='#12081a',tc=WEAPONS[role][clamp(st,1,3)-1][1];
  const shape=(pts,fill,line=edge,w=2.5)=>{c.beginPath();for(const[a,b]of pts)c.lineTo(a,b);c.closePath();c.fillStyle=fill;c.fill();if(line){c.strokeStyle=line;c.lineWidth=w;c.stroke()}};
  const oval=(px,py,rx,ry,fill)=>{c.beginPath();c.ellipse(px,py,rx,ry,0,0,7);c.fillStyle=fill;c.fill()};
@@ -364,10 +364,9 @@ function paintHero(c,x,y,ch,role,k,t,st=1){
   if(ch===1){for(const q of[-1,1])path(`M${q*10} -29 Q${q*25} -28 ${q*23} -45 Q${q*19} -35 ${q*10} -35 Z`,'#f1e6c8');path('M-13 -22 Q-13 -37 0 -37 Q13 -37 13 -22 Z','#8d98ac');path('M-13 -23 L13 -23 M0 -37 L0 -23','',"#ffd447",2.6);path('M-10 -13 Q-14 2 -5 6 L-3 12 L0 6 L3 12 L5 6 Q14 2 10 -13 Q0 -6 -10 -13 Z','#c8621c');for(const q of[-1,1])path(`M${q*9} -5 Q${q*19} -9 ${q*22} 1 Q${q*14} -1 ${q*10} 3 Z`,'#9a7a58')}
   if(ch===2){path('M-10 -11 Q-9 2 0 4 Q9 2 10 -11 Q0 -5 -10 -11 Z','#e8b84a');path('M-11 -25 L-13 -36 L-6 -31 L0 -39 L6 -31 L13 -36 L11 -25 Q0 -29 -11 -25 Z','#ffd447');oval(0,-29.5,2,2,'#e0342c',null)}
   if(ch===4){
-   // aviator glasses, corncob pipe and a braided officer's cap
-   for(const q of[-1,1])path(`M${q*1.5} -20 L${q*10} -20.5 Q${q*11} -13 ${q*5.5} -13.5 Q${q*1.5} -14 ${q*1.5} -20 Z`,'#14202a','#ffd447',1.2);path('M-1.5 -19 L1.5 -19','',"#ffd447",1.4);path('M-7 -18.5 L-4 -18.5 M4 -18.5 L7 -18.5','',"#bfe8ff",1)
-   path('M3 -9.5 L13 -5','',"#5a3a1c",2.4);path('M12 -10 L19 -10 L18 -2 L13 -2 Z','#e0b050',edge,1.6);path(`M16 -13 Q${13+wv} -19 17 -23`,'',"#e8e8e8aa",2)
-   path('M-13 -24 Q-17 -39 0 -40 Q17 -39 13 -24 Z','#8d8a56');path('M-13 -28 L13 -28 L13 -24 L-13 -24 Z','#5a5834');path('M-14 -24 Q0 -29 14 -24 Q9 -18 0 -21 Q-9 -18 -14 -24 Z','#22201a');path('M-11 -26 Q0 -30 11 -26','',"#ffd447",2);path('M0 -38 L2 -34 L6 -33.5 L2 -31 L0 -28 L-2 -31 L-6 -33.5 L-2 -34 Z','#ffd447',edge,1)}
+   // tank commander: ridged crew helmet, goggles pushed up, headset
+   path('M-14 -21 Q-16 -40 0 -40 Q16 -40 14 -21 L10 -25 Q0 -29 -10 -25 Z','#5a5834');for(const q of[-6,0,6])path(`M${q} -39 Q${q*1.2} -34 ${q*1.3} -29`,'',"#8d8a56",3)
+   path('M-13 -29 L13 -29','',"#22201a",2.4);for(const q of[-1,1]){oval(q*5.5,-29,4.6,3.8,'#ffb347');oval(q*5.5-1.4,-30,1.2,1.2,'#fff',null);oval(q*13,-19,3.6,5.2,'#3a3420')}path('M13 -15 Q12 -8 4 -8','',edge,1.8);oval(3.5,-8,2,1.6,'#2c2c36',null)}
   if(ch===10){path('M-9 -10 Q-4 -12 0 -9.5 Q4 -12 9 -10 Q6 -5 0 -8 Q-6 -5 -9 -10 Z','#3a2416',null);path('M-13 -24 Q-13 -39 0 -39 Q13 -39 13 -24 Z','#ffc21f');path('M-15 -24 L15 -24','',"#e09a10",3.4);for(const q of[-1,1]){oval(q*6,-27,4.6,4.2,'#8fe0ff');oval(q*6-1.4,-28.4,1.2,1.2,'#fff',null)}path('M-1.5 -27 L1.5 -27','',edge,2);path('M0 -38 L0 -32','',"#fff3b0",3)}
   if(ch===11){path('M-9 -10 Q-7 4 0 8 Q7 4 9 -10 Q0 -6 -9 -10 Z','#e8e8f0');path('M-24 -26 Q0 -34 24 -26 Q0 -20 -24 -26 Z','#16121e');path('M-10 -27 L-8 -41 Q0 -45 8 -41 L10 -27 Q0 -31 -10 -27 Z','#221c30');path('M-9 -30 Q0 -33 9 -30','',"#c0271f",2.6);path(`M-20 -25 Q-18 -14 ${-15+wv} -6 M20 -25 Q18 -14 ${15+wv} -6`,'',"#e0342c",1.6)}
   if(ch===12){for(const q of[-1,1]){oval(q*5,-17.6,2.4,1.8,'#7ff0ff',null);oval(q*5,-17.6,4.6,3.4,'#59d8ff44',null)}path('M-10 -12 Q-9 2 0 9 Q9 2 10 -12 L5 -8 L0 -5 L-5 -8 Z','#14101e');path('M-13 -23 L-17 -41 L-8 -31 L-5 -45 L0 -32 L5 -45 L8 -31 L17 -41 L13 -23 Q0 -28 -13 -23 Z','#2a2440',"#8a7ad0",1.8);oval(0,-28,2.4,2.8,'#59d8ff',null);for(const[a,b]of[[-19,-34],[19,-36],[0,-50]])path(`M${a-3} ${b} Q${a+wv*.5} ${b-10} ${a+3} ${b} Q${a} ${b+4} ${a-3} ${b} Z`,'#59d8ffcc',null)}
@@ -447,7 +446,7 @@ function spawnWave(){
  if(G.wave===2&&G.stage>1)add(3,G.stage>=11?2:1);
  if(st===1)add(0,8+2*n+G.wave*2);if(st===2){add(0,6+n+G.wave*2);add(1,3+n)}if(st===3){add(2,G.wave===2?n:1);add(1,4+G.wave);add(0,6+n)}
 }
-const ULT=[['지옥뱀의 포박','#c58bff'],['펜리르의 포효','#bfe4ff'],['황금 사자의 심판','#ffe95a'],['현무의 결계','#8fd0ff'],['총공격 명령','#d9e27a'],['별빛 청룡 강림','#7fd8ff'],['삼족오의 태양','#ffb020'],['뇌우의 황소','#ff8a3a'],['붉은 달의 박쥐왕','#ff3d8a'],['구미호 그림자 난무','#b06bff'],['대폭발 화염 해골','#ff8a2a'],['백호 강림','#8fffe8'],['저승의 문','#59d8ff'],['블로썸 왈츠','#ff9ad8'],['질풍 회전베기','#ffb347']];
+const ULT=[['지옥뱀의 포박','#c58bff'],['펜리르의 포효','#bfe4ff'],['황금 사자의 심판','#ffe95a'],['현무의 결계','#8fd0ff'],['총공격 명령','#d9e27a'],['별빛 청룡 강림','#7fd8ff'],['삼족오의 태양','#ffb020'],['뇌우의 황소','#ff8a3a'],['붉은 달의 박쥐왕','#ff3d8a'],['구미호 그림자 난무','#b06bff'],['대폭발 화염 해골','#ff8a2a'],['백호 강림','#8fffe8'],['저승의 문','#59d8ff'],['꽃잎 왈츠','#ff9ad8'],['질풍 회전베기','#ffb347']];
 const ev=(k,x,y,v,ch=0)=>{G.ev.push([++G.evn,k,Math.round(x),Math.round(y),v||0,G.t,ch]);if(G.ev.length>24)G.ev.shift()};
 const crystalPos=(b,i)=>{const a=b.a+i*2.094;return{x:b.x+Math.cos(a)*78,y:b.y+Math.sin(a)*66}};
 const alive=()=>Object.values(G.p).filter(p=>!p.down);
