@@ -777,14 +777,15 @@ function rollChest(p){
  const team_=Object.values(G.p),behind=team_.some(o=>(o.wg||0)>(p.wg||0)+1),s=Math.min(12,G.stage*.4)+(behind?8:0),
   odds=[ODDS[0]-s,ODDS[1]+s*.6,ODDS[2]+s*.3,ODDS[3]+s*.1,ODDS[4]],kind=kindOf(p.role),out=[];
  const grade=()=>{let v=Math.random()*100;for(let i=0;i<5;i++)if((v-=odds[i])<0)return i+1;return 1};
- const pick=g=>{if((g===5||Math.random()<.4)){const r=g>=2?Math.random():1,k=r<.2?p.ch:r<.35?(p.ch+1+Math.random()*(HEROES.length-1)|0)%HEROES.length:-1,c=k<0?'w'+g:'x'+k+'_'+g;if(!out.includes(c))return c}
+ const pick=g=>{if((g===5||Math.random()<.4)){const r=g>=2?Math.random():1,k=r<.14?p.ch:r<.29?(p.ch+1+Math.random()*(HEROES.length-1)|0)%HEROES.length:-1,c=k<0?'w'+g:'x'+k+'_'+g;if(!out.includes(c))return c}
   for(let q=Math.min(4,g);q>0;q--){const l=Object.keys(RELICS).filter(k=>RELICS[k][2]===q&&!has(p,k)&&!out.includes(k)&&(!RELICS[k][4]||RELICS[k][4].includes(kind)));if(l.length)return l[Math.random()*l.length|0]}return'heal'};
  let gs=[grade(),grade(),grade()];if((p.dry||0)>=2&&!gs.some(g=>g>1))gs[0]=2;
  p.dry=gs.some(g=>g>1)?0:(p.dry||0)+1;
  if((p.sl||0)<3){out.push('sk');gs=gs.slice(1)}
  for(const g of gs)out.push(pick(g));
  if(G.stage>2&&Math.random()<.2){const k=Math.random()<.5?'glass':'greed';if(!has(p,k))out[2]=k}
- const have=(p.col||[]).length;if(have>0&&have<4&&Math.random()<.12+.07*have){const miss=[2,3,4,5].filter(g=>!p.col.includes(g)&&(g<5||have===3||Math.random()<.4));const c=miss.length?'x'+p.ch+'_'+miss[Math.random()*miss.length|0]:null;if(c&&!out.includes(c))out[out.length-1]=c}
+ // a small nudge only; the mythic piece gets one just when it is the last one missing
+ const have=(p.col||[]).length;if(have>0&&have<4&&Math.random()<.07){const miss=[2,3,4].filter(g=>!p.col.includes(g)),g=miss.length?miss[Math.random()*miss.length|0]:Math.random()<.6?5:0,c=g?'x'+p.ch+'_'+g:null;if(c&&!out.includes(c))out[out.length-1]=c}
  if(out.every(c=>c==='sk'||locked(p,c)))out[1]='heal';
  return out}
 const isW=c=>/^[wx]\d/.test(c),wgrade=c=>c[0]==='w'?+c[1]:exId(c)[1];
