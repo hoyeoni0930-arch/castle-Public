@@ -455,14 +455,14 @@ const nearestFoe=p=>{let best=G.boss?G.b:null,d=G.boss?Math.hypot(G.b.x-p.x,G.b.
 function attack(p){
  const b=G.b,boss=!!G.boss,dual=has(p,'twin')&&(p.role===1||p.role===4||p.role===6)?1.45:1;if(p.cd>0||p.down)return;const t=nearestFoe(p);
  // computer allies hit softer and slower than a person
- const power=POW[p.ch]*(1+.35*p.up[0])*(p.ai?.55:1.15)*wpow(p)*(p.ch%4===2?1.15:1)*(p.pet&8?1.12:1)*team(p)*dual,rate=(1+.25*p.up[1])*(p.ch%4===1?1.15:1)*(p.pet&1?1.15:1)*(p.ai?.8:1)*(p.fx[1]>0?2.2:1),skill=p.up[4];
+ const power=POW[p.ch]*(1+.35*p.up[0])*(p.ai?.55:1.15)*wpow(p)*(p.ch%4===2?1.15:1)*(p.pet&8?1.12:1)*team(p)*dual*(p.fx[1]>0?2.2/1.7:1),rate=(1+.25*p.up[1])*(p.ch%4===1?1.15:1)*(p.pet&1?1.15:1)*(p.ai?.8:1)*(p.fx[1]>0?1.7:1),skill=p.up[4];
  const aim=!p.ai&&p.am!=null?p.am:t?Math.atan2(t.y-p.y,t.x-p.x):-1.57,close=(G.boss&&Math.hypot(G.b.x-p.x,G.b.y-p.y)<120)||G.mobs.some(m=>Math.hypot(m.x-p.x,m.y-p.y)<80),[mx,my]=close?[p.x,p.y]:muzzleAt(p,aim),shoot1=(a,k,dmg,v)=>G.shots.push({x:Math.abs(a-aim)<.8?mx:p.x,y:Math.abs(a-aim)<.8?my:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,k,fl:p.fx[0]>0?1:0,dmg:dmg*power,h:p.ch,w:p.up[7]||0,own:p,pc:has(p,'pierce')?1:0,bn:has(p,'bounce')?1:0}),shoot=(a,k,dmg,v)=>{shoot1(a,k,dmg,v);if(has(p,'twin')){const q=G.shots[G.shots.length-1];G.shots.push({...q,x:q.x-Math.sin(a)*16,y:q.y+Math.cos(a)*16,dmg:q.dmg*.55})}};
  const ring=(n,k,dmg)=>{for(let i=0;i<n;i++)shoot(aim+i*6.283/n,k,dmg,520)};
  {// where the second effect of this attack lands: on the foe being aimed at, within the weapon's reach
   const far=p.role===1||p.role===6?120+15*tier(G.stage):p.role===4?110+8*tier(G.stage):560,
    on=t&&Math.abs(Math.atan2(Math.sin(Math.atan2(t.y-p.y,t.x-p.x)-aim),Math.cos(Math.atan2(t.y-p.y,t.x-p.x)-aim)))<.35&&Math.hypot(t.x-p.x,t.y-p.y)<far+60,
    d=far>200?240:far;
-  ev('echo',on?t.x:p.x+Math.cos(aim)*d,on?t.y:p.y+Math.sin(aim)*d,+aim.toFixed(2),p.ch)}
+  if(!(p.fx[1]>0))ev('echo',on?t.x:p.x+Math.cos(aim)*d,on?t.y:p.y+Math.sin(aim)*d,+aim.toFixed(2),p.ch)}
  if(p.ch===4){// machine gun: a stream of light bullets, two lines at the top tier or with its special
   p.cd=.095/rate;const two=tier(G.stage)===3||skill>0,d=19*(1+.18*Math.max(0,skill-1))*(two?.62:1);
   for(let i=0;i<(two?2:1);i++)shoot(aim+rnd(-.05,.05)+(two?(i-.5)*.09:0),3,d,900);
