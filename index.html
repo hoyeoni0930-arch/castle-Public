@@ -784,8 +784,8 @@ function rollChest(p){
  if((p.sl||0)<3){out.push('sk');gs=gs.slice(1)}
  for(const g of gs)out.push(pick(g));
  if(G.stage>2&&Math.random()<.2){const k=Math.random()<.5?'glass':'greed';if(!has(p,k))out[2]=k}
- // a small nudge only; the mythic piece gets one just when it is the last one missing
- const have=(p.col||[]).length;if(have>0&&have<4&&Math.random()<.07){const miss=[2,3,4].filter(g=>!p.col.includes(g)),g=miss.length?miss[Math.random()*miss.length|0]:Math.random()<.6?5:0,c=g?'x'+p.ch+'_'+g:null;if(c&&!out.includes(c))out[out.length-1]=c}
+ // missing pieces are slipped in so that a run that takes every one has 3+ by stage 10 about 20%, all four by 20 about 60%, by 30 about 90%
+ const have=(p.col||[]).length;if(have<4&&Math.random()<(G.stage<=10?.12:G.stage<=20?.22:.196)){const miss=[2,3,4].filter(g=>!(p.col||[]).includes(g)),g=miss.length?miss[Math.random()*miss.length|0]:5,c='x'+p.ch+'_'+g;if(!out.includes(c))out[out.length-1]=c}
  if(out.every(c=>c==='sk'||locked(p,c)))out[1]='heal';
  return out}
 const isW=c=>/^[wx]\d/.test(c),wgrade=c=>c[0]==='w'?+c[1]:exId(c)[1];
