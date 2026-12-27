@@ -1091,11 +1091,13 @@ const buttons=()=>{const r=flat?Math.min(40,vh*.105):Math.min(42,vw/9,vh*.06),y=
 const skipAt=()=>[vw-42,oy+168];
 const mineNow=()=>view?.p.find(p=>p[0]===myId);
 function skill(){const m=mineNow();if(playing&&!view.pz&&m&&!m[6]&&!view.ph&&m[14]<=0){me.sc++;if(m[16]===14&&(view.bs||view.m.length)&&!(me.dash>0)){let a=me.am;if(a==null){let best=1e9;for(const[x,y]of view.bs?[[view.b[0],view.b[1]]]:view.m.map(q=>[q[1],q[2]])){const d=Math.hypot(x-me.x,y-me.y);if(d<best){best=d;a=Math.atan2(y-me.y,x-me.x)}}}me.dash=.36;me.da=a}}}
-const muteAt=()=>[24,vh<600?vh-22:vh-26,18];
-const pauseAt=()=>[68,muteAt()[1],18];
+// sound, pause, home and bag sit in the top left: a row where there is room beside the health bar, a column on a narrow screen
+const corner=i=>{const wide=(vw-Math.min(vw-90,620))/2-24>190,down=view?.tu?oy+150:0;return wide?[24+44*i,down||24,18]:[24,(down||76)+44*i,18]};
+const muteAt=()=>corner(0);
+const pauseAt=()=>corner(1);
+const bagAt=()=>corner(isHost()?3:2);
+const homeAt=()=>corner(isHost()?2:1);
 // back to the first screen: pressed twice, so a slip of the thumb does not end a run
-const bagAt=()=>[isHost()?156:112,muteAt()[1],18];
-const homeAt=()=>[isHost()?112:68,muteAt()[1],18];
 let homeArmed=0,leftGame=null;
 function goHome(){
  if(view){const cleared=view.st-1;if(!view.tu&&cleared>+(localStore('bossBest')||0))localStore('bossBest',cleared);shownEnd=view.id}
@@ -1703,6 +1705,7 @@ function draw(dt){frame=dt;
  if(me.cool>0)sweep(d,me.cool,mine?.[16]%4===0?1.12:1.6);
  circ(k[0],k[1],k[2],sk>0?'#221d38':'#a8741a',sk>0?'#fff4':'#ffe95a',sk>0?2:4);label({1:'🪓',4:'🪖',8:'🌕',9:'🥷',10:'🧨',11:'🐯',12:'💀',13:'🌸',14:'🐎'}[mine?.[16]]||SKILLS[r][0],k[0],k[1]-6,k[2]*.7);label((ULT[mine?.[16]]||ULT[0])[0],k[0],k[1]+k[2]*.55,11);if(sk>0)sweep(k,sk,skm);
  if(matchMedia('(pointer:fine)').matches){label('클릭',a[0],a[1]-a[2]-9,12,'#ffe95a');label('Space',d[0],d[1]-d[2]-9,12,'#ffe95a');label('Q / 우클릭',k[0],k[1]-k[2]-9,12,'#ffe95a')}
+ if(v.pz){g.fillStyle='#05030acc';g.fillRect(0,0,vw,vh);label('⏸ 일시정지',vw/2,vh*.4,40,'#ffe95a');label(isHost()?'화면을 누르거나 P 키를 누르면 계속해요':'방장이 잠시 멈췄어요',vw/2,vh*.4+46,Math.min(17,vw/24),'#fff')}
  const[mx,my,mr]=muteAt();circ(mx,my,mr,'#221d38','#fff4',2);label(muted?'🔇':'🔊',mx,my,18);
  if(isHost()){const[px,py,pr]=pauseAt();circ(px,py,pr,'#221d38','#fff4',2);label(v.pz?'▶':'⏸',px,py,18)}
  const me_=v.p.find(p=>p[0]===myId),nudge=v.dr&&me_&&!me_[6]&&me_[14]<=0&&v.p.some(p=>p[0]!==myId&&!p[6]&&p[14]>0&&p[15]-p[14]<1.3);
@@ -1710,9 +1713,8 @@ function draw(dt){frame=dt;
  if(v.st>END&&!v.ph){const r=g.createRadialGradient(vw/2,vh/2,vw*.22,vw/2,vh/2,vw*.95);r.addColorStop(0,'#0000');r.addColorStop(1,v.st>END+3?'#1a0008f2':'#1a0008b0');g.fillStyle=r;g.fillRect(0,0,vw,vh)}
  {const m=v.p.find(p=>p[0]===myId);if(m&&!v.ph&&(m[23]||m[22]?.length))label((m[23]?'🗡️'+GRADE[m[23]][0]+'  ':'')+(m[22]||[]).map(k=>RELICS[k][0]).join(' '),vw/2,86,14,GRADE[m[23]||1][1])}
  if(!v.tu){const[bx_,by_,br_]=bagAt();circ(bx_,by_,br_,'#221d38','#fff4',2);label('🎒',bx_,by_,18)}
- const home=()=>{const[hx,hy,hr]=homeAt(),armed=performance.now()-homeArmed<2500;circ(hx,hy,hr,armed?'#b8284a':'#221d38','#fff4',2);label('🏠',hx,hy,18);if(armed)label('한 번 더 누르면 처음 화면',Math.max(hx,96),hy-34,14,'#ffe95a')};
+ const home=()=>{const[hx,hy,hr]=homeAt(),armed=performance.now()-homeArmed<2500;circ(hx,hy,hr,armed?'#b8284a':'#221d38','#fff4',2);label('🏠',hx,hy,18);if(armed)label('한 번 더 누르면 처음 화면',Math.max(hx+120,190),hy<40?hy+32:hy,14,'#ffe95a')};
  home();
- if(v.pz){g.fillStyle='#05030acc';g.fillRect(0,0,vw,my-30);label('⏸ 일시정지',vw/2,vh*.4,40,'#ffe95a');label(isHost()?'화면을 누르거나 P 키를 누르면 계속해요':'방장이 잠시 멈췄어요',vw/2,vh*.4+46,Math.min(17,vw/24),'#fff')}
  if(stick){circ(stick.x,stick.y,44,null,'#fff8');const m=Math.max(44,Math.hypot(stick.dx,stick.dy));circ(stick.x+stick.dx*44/m,stick.y+stick.dy*44/m,18,'#fff9')}
 }
 
