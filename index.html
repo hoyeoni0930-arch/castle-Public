@@ -80,7 +80,7 @@ button{font:inherit;color:#fff;border:0;border-radius:14px;cursor:pointer}
  #cards>button.relic i{font-size:26px}#cards>button.again{margin:4px 0;padding:9px}
  #cards .chest{font-size:64px;padding:14px 0}
  #menu .box,#gear .box{width:min(760px,100%)}
- #heroes{grid-template-columns:repeat(7,1fr);gap:5px}#heroes b{font-size:11px}#heroes span{font-size:9px}#pets{grid-template-columns:repeat(4,1fr)}
+ #heroes{grid-template-columns:repeat(6,1fr);gap:5px}#heroes b{font-size:11px}#heroes span{font-size:9px}#pets{grid-template-columns:repeat(4,1fr)}
 }
  body.turned #pick .box{width:min(860px,100%)}
  body.turned #pick h1{font-size:19px;margin:0}
@@ -93,7 +93,7 @@ button{font:inherit;color:#fff;border:0;border-radius:14px;cursor:pointer}
  body.turned #cards>button.again{margin:4px 0;padding:9px}
  body.turned #cards .chest{font-size:64px;padding:14px 0}
  body.turned #menu .box,body.turned #gear .box{width:min(760px,100%)}
- body.turned #heroes{grid-template-columns:repeat(7,1fr);gap:5px}
+ body.turned #heroes{grid-template-columns:repeat(6,1fr);gap:5px}
  body.turned #heroes b{font-size:11px}
  body.turned #heroes span{font-size:9px}
  body.turned #pets{grid-template-columns:repeat(4,1fr)}
@@ -151,7 +151,7 @@ body.turned #shop .box{width:min(760px,100%)}body.turned #spets{grid-template-co
 <p>괴물의 성에 쳐들어가 <b>방마다 지키는 장군</b>을 쓰러뜨리세요.<br>친구 곁에서 싸우면 <b>협공</b>으로 더 세져요. 어디까지 뚫을까요?</p>
 <div id="heroes"></div>
 <p>장군을 잡으면 <b>보물 상자</b>! 번 <b>💰</b>으로 <b>상점</b>에서 펫을 뽑아요.<br>떨어진 <b>아이템을 먹으면 변신</b>해요: 🔥 🌪️ 💫 ⭐ 💖</p>
-<p style="font-size:11px;opacity:.6;margin:0">업데이트 12/27 21:20 · 펫 상점</p>
+<p style="font-size:11px;opacity:.6;margin:0">업데이트 12/28 06:45</p>
 <p id="best"></p>
 <p id="party"></p>
 <p id="net" style="font-size:12px;opacity:.85"></p>
@@ -221,7 +221,7 @@ const setArena=(st,wd)=>{if(wd){W=Math.min(1640,1500+(st-1)*14);H=Math.min(800,7
 const ROLES=[['⛓️','사슬꾼','스킬로 적과 거인을 묶어요','#c58bff',.7],['🔨','망치꾼','수정을 부수는 유일한 사람','#ffb03a',.55],['🏹','궁수','멀리서 큰 피해','#5ee07a',.35],['🔫','총잡이','느리지만 한 방이 강해요','#4fc3ff',.3],['🛡️','방패병','튼튼하고 동료를 지켜요 (체력 +3)','#ff6b6b',.5],['🪄','마법사','터지는 마법 구슬','#b26bff',.4],['🗡️','검사','빠르게 베고 수정도 부숴요','#ffd447',.5]];
 const born=Date.now()+Math.random();
 const uid=localStore('bossUid')||Math.random().toString(36).slice(2,10);localStore('bossUid',uid);
-const ROSTER=[2,3,4,6,8,13,14],pick_=c=>ROSTER.includes(+c)?+c:2,JOB={2:['검기','세 번째 베기마다 검기'],3:['방패','방패로 탄환을 되받아침'],4:['연사','기관총 · 전차 돌격'],6:['저격','멈출수록 강한 화살'],8:['저주','맞은 적이 계속 아픔'],13:['회복','꽃밭에서 친구 치료'],14:['돌격','창 찌르기 · 돌진']};
+const ROSTER=[2,3,4,6,8,13],pick_=c=>ROSTER.includes(+c)?+c:2,JOB={2:['검기','세 번째 베기마다 검기'],3:['방패','방패로 탄환을 되받아침'],4:['연사','기관총 · 전차 돌격'],6:['저격','멈출수록 강한 화살'],8:['저주','맞은 적이 계속 아픔'],13:['회복','꽃밭에서 친구 치료'],14:['돌격','창 찌르기 · 돌진']};
 let myRole=+(localStore('bossRole')??6),myChar=ROSTER.includes(+localStore('bossChar'))?+localStore('bossChar'):2,room=null,myId='me',G=null,view=null,playing=false,shownEnd=null,role=myRole;
 function localStore(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 let meStage=0;const me={x:W/2,y:H-150,dc:0,sc:0,roll:0,rx:0,ry:-1,cd:0,face:0},keys={};let hold=false,stick=null,ac=null,fx=[],seenEv=0,shake=0;
@@ -1175,7 +1175,7 @@ function moveMe(dt){
  const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}if(stuck(view.z,me.x,me.y)){x*=.5;y*=.5}me.mx=x;me.my=y;
  if(me.dash>0){me.dash-=dt;me.x=clamp(me.x+Math.cos(me.da)*1500*dt,R,W-R);me.y=clamp(me.y+Math.sin(me.da)*1500*dt,R,H-R);return}
  if(me.roll>0){x=me.rx*3.6;y=me.ry*3.6}else if(l>.1){me.rx=x/(Math.hypot(x,y)||1);me.ry=y/(Math.hypot(x,y)||1)}
- const sp=195*(1+.15*Math.min(4,myUp(3)))*(mine[16]%4===0?1.15:1)*(view.p.find(p=>p[0]===myId)?.[12]?.some(f=>f[0]===3)?1.35:1)*(mine[20]>0?1.3:1)*(view.ph===3?2.6:1)*(1+(petOf(mine[17]).m||0));me.x=clamp(me.x+x*sp*dt,R,W-R);me.y=clamp(me.y+y*sp*dt,R,H-R);
+ const sp=195*(1+.15*Math.min(4,myUp(3)))*(mine[16]%4===0?1.15:1)*(view.p.find(p=>p[0]===myId)?.[12]?.some(f=>f[0]===3)?1.35:1)*(mine[20]>0?1.3:1)*(1+(petOf(mine[17]).m||0));me.x=clamp(me.x+x*sp*dt,R,W-R);me.y=clamp(me.y+y*sp*dt,R,H-R);
 }
 
 /* ---------- draw ---------- */
