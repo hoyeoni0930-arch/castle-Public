@@ -99,6 +99,14 @@ button{font:inherit;color:#fff;border:0;border-radius:14px;cursor:pointer}
  body.turned #pets{grid-template-columns:repeat(4,1fr)}
 body.turned{position:fixed;left:0;top:0;transform-origin:0 0}body.turned #menu,body.turned #pick,body.turned #gear,body.turned #scroll,body.turned #intro{touch-action:none}
 #turn{width:100%;background:#2b2640;padding:11px;font-size:15px;margin-top:8px}#turn[hidden]{display:none}
+#shop{position:fixed;inset:0;display:flex;overflow:auto;background:#0a0810;padding:14px;z-index:8}#shop[hidden]{display:none}
+#shopbtn{width:100%;background:#8a5a14;padding:12px;font-size:17px;font-weight:800;margin-top:8px}
+#scoin{font-size:26px;font-weight:900;color:#ffd447}#sbuy{width:100%;background:#ff4d67;padding:14px;font-size:19px;font-weight:800}#sbuy:disabled{background:#4a4462}
+.got{margin:10px auto 0;padding:10px;border:3px solid var(--c,#8a86a0);border-radius:14px;box-shadow:0 0 22px var(--c,#8a86a0)}.got>*{display:block;font-style:normal}.got i{font-size:52px}
+#spets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#spets button{background:#201b33;border:3px solid #39324f;padding:6px 3px}#spets button[aria-pressed=true]{border-color:#ffe95a;background:#33294f}#spets button:disabled{opacity:.5;cursor:default}
+#spets button>*{display:block;font-style:normal}#spets em,.got em{font-style:normal;font-size:11px;color:var(--c)}#spets i{font-size:28px}#spets b{font-size:12px}#spets span{font-size:10px;color:#d8d2f5;line-height:1.3}
+.rates{font-size:12px}#sshut{width:100%;background:#2b2640;padding:12px;margin-top:8px}
+body.turned #shop .box{width:min(760px,100%)}body.turned #spets{grid-template-columns:repeat(4,1fr)}body.turned #shop{touch-action:none}
 </style>
 </head>
 <body>
@@ -129,6 +137,7 @@ body.turned{position:fixed;left:0;top:0;transform-origin:0 0}body.turned #menu,b
 </div><div class="rod"></div>
 <button id="shut">두루마리 덮기</button>
 </div>
+<div id="shop" hidden><div class="box"><h1>펫 상점</h1><p id="scoin"></p><button id="sbuy"></button><div id="sgot" aria-live="polite"></div><p>펫은 한 마리를 데리고 가요. 칸을 누르면 바꿔요.</p><div id="spets"></div><p class="rates">일반 60% · 희귀 28% · 영웅 9% · 전설 2.5% · 신화 0.5%<br>이미 있는 펫이 나오면 💰을 일부 돌려받아요. 💰은 장군을 잡을 때마다 벌어요.</p><button id="sshut">닫기</button></div></div>
 <div id="menu"><div class="box" id="intro" hidden>
 <h1>🎓 튜토리얼</h1>
 <p>본 게임 전에 <b>조작을 연습하는 한 판</b>이에요.<br>맞아도 죽지 않으니 천천히 따라 해 보세요.</p>
@@ -141,12 +150,14 @@ body.turned{position:fixed;left:0;top:0;transform-origin:0 0}body.turned #menu,b
 <div id="result"></div>
 <p>괴물의 성에 쳐들어가 <b>방마다 지키는 장군</b>을 쓰러뜨리세요.<br>친구 곁에서 싸우면 <b>협공</b>으로 더 세져요. 어디까지 뚫을까요?</p>
 <div id="heroes"></div>
-<p>장군을 잡으면 <b>보물 상자</b>! 3·6·9·12단계엔 <b>펫</b>도 합류해요.<br>떨어진 <b>아이템을 먹으면 변신</b>해요: 🔥 🌪️ 💫 ⭐ 💖</p>
+<p>장군을 잡으면 <b>보물 상자</b>! 번 <b>💰</b>으로 <b>상점</b>에서 펫을 뽑아요.<br>떨어진 <b>아이템을 먹으면 변신</b>해요: 🔥 🌪️ 💫 ⭐ 💖</p>
+<p style="font-size:11px;opacity:.6;margin:0">업데이트 12/27 21:20 · 펫 상점</p>
 <p id="best"></p>
 <p id="party"></p>
 <p id="net" style="font-size:12px;opacity:.85"></p>
 <button id="go">토벌 시작</button>
 <button id="turn" hidden></button>
+<button id="shopbtn"></button>
 <button id="tut">✨ 튜토리얼</button>
 <button class="book">📜 고대의 설명서</button>
 <button id="fresh" hidden>1단계부터 새로</button>
@@ -248,7 +259,7 @@ function netLine(){const on=room&&(room.connected?room.connected():true);
  $('net').textContent=on?'🟢 온라인 연결됨 · 같이 하기 가능':asked?'🔴 온라인 연결 안 됨 · 이 화면에서는 친구와 같이 못 해요':'🟡 온라인 연결 확인 중…'}
 setInterval(netLine,1000);
 (async()=>{try{room=await window.claude?.use('room')}catch(e){}asked=true;if(!room)return;
- room.presence({t0:born,u:uid,r:myRole,ch:myChar});room.onPeers(()=>{const s=room.peers().find(p=>p.sameTab);if(s&&!G)myId=s.peer;menu()},()=>{room=null;menu()})})();
+ room.presence({t0:born,u:uid,r:myRole,ch:myChar,pet:myPet()});room.onPeers(()=>{const s=room.peers().find(p=>p.sameTab);if(s&&!G)myId=s.peer;menu()},()=>{room=null;menu()})})();
 
 /* ---------- simulation (runs on the host) ---------- */
 const STAGES=['','성문','해골 회랑','수정 보물고','화염 대장간','서리 탑','지하 감옥','천둥 첨탑','왕좌의 방'],BOSSES=['','슬라임 장군','해골 창기사','수정 거인 장군','화염 오우거 장군','서리 마녀 장군','그림자 암살대장','천둥 비룡 장군','마왕'];
@@ -414,7 +425,26 @@ const theme=st=>(st-1)%3+1,tier=st=>Math.min(3,st),grow=st=>GROW**Math.max(0,st-
 // each character's strength, its sparkle and colour
 const TRAITS=[['날쌘 발','이동·구르기 빠름','👣','#ff9ad0'],['재빠른 손','공격 속도 +15%','✨','#7fe8ff'],['강한 일격','공격 피해 +15%','🔥','#ff8a3a'],['강철 체력','최대 체력 +2','⭐','#ffd447']];
 // pets follow you, nip at enemies and give one bonus
-const PETS=[['🐲','청룡','공격 속도 +15%','#4ab8ff'],['🐢','꼬마 거북','10초마다 한 번 방어','#5ee07a'],['🧚','요정','8초마다 체력 회복','#ff9ad0'],['🦉','부엉이','공격 피해 +12%','#ffd447']];
+// pets come from the shop: one at a time, a small help each, except the one in two hundred
+const PGRADE=[['일반','#c8cfea',60,20],['희귀','#4ab8ff',28,30],['영웅','#c070ff',9,50],['전설','#ffb020',2.5,80],['신화','#ff4d67',.5,300]];
+const PETS=[['🐤','병아리',0,'공격 피해 +4%',{d:.04}],['🐢','꼬마 거북',0,'25초마다 1번 방어',{g:25},1],['🐰','토끼',0,'이동 속도 +6%',{m:.06}],
+ ['🦉','부엉이',1,'공격 피해 +7%',{d:.07},3],['🐲','아기 청룡',1,'공격 속도 +8%',{a:.08},0],['🧚','요정',1,'14초마다 체력 +1',{h:14},2],
+ ['🐯','백호',2,'공격 피해 +11%',{d:.11}],['🦊','구미호',2,'공격 속도 +9% · 이동 +6%',{a:.09,m:.06}],
+ ['🦄','유니콘',3,'10초마다 체력 +1 · 22초마다 방어',{h:10,g:22}],['🐉','흑룡',3,'공격 피해 +12% · 속도 +10%',{d:.12,a:.1}],
+ ['🦅','황금 삼족오',4,'피해 +22% · 공격 속도 +12% · 14초마다 방어 · 한 판에 한 번 부활',{d:.22,a:.12,g:14,r:1}]];
+const PRICE=100,petOf=id=>PETS[id-1]?.[4]??{},petId=v=>PETS[(v|0)-1]?v|0:0,coinFor=st=>7+(st>>1);
+const coins=()=>+(localStore('bossCoin')||0),ownedPets=()=>String(localStore('bossPets')||'').split(',').filter(q=>PETS[+q-1]).map(Number),myPet=()=>ownedPets().includes(+localStore('bossPet'))?+localStore('bossPet'):0;
+let runCoins=0,runKey='';
+function rollPet(){let r=Math.random()*100,g=PGRADE.length-1;for(;g>0;g--){if(r<PGRADE[g][2])break;r-=PGRADE[g][2]}const list=PETS.map((q,i)=>i+1).filter(i=>PETS[i-1][2]===g);return list[Math.random()*list.length|0]}
+function buyPet(){if(coins()<PRICE)return null;const id=rollPet(),have=ownedPets(),dup=have.includes(id),back=dup?PGRADE[PETS[id-1][2]][3]:0;localStore('bossCoin',coins()-PRICE+back);if(!dup){localStore('bossPets',[...have,id].join(','));if(!myPet()||PETS[id-1][2]>PETS[myPet()-1][2])equip(id)}return{id,dup,back}}
+function equip(id){localStore('bossPet',id);room?.presence({pet:id})}
+let buying=false;
+function shop(got){const mine=myPet(),have=ownedPets();$('scoin').textContent=`💰 ${coins().toLocaleString()}`;$('sbuy').textContent=`🎰 펫 뽑기 (${PRICE})`;$('sbuy').disabled=buying||coins()<PRICE;
+ if(got!==undefined){const box=$('sgot');box.replaceChildren();if(got){const q=PETS[got.id-1],G_=PGRADE[q[2]],d=elem('div','got');d.style.setProperty('--c',G_[1]);d.append(elem('em','',G_[0]),elem('i','',q[0]),elem('b','',q[1]),elem('span','',got.dup?`이미 있어요 · ${got.back} 돌려받음`:q[3]));box.append(d)}}
+ $('spets').replaceChildren(...PETS.map((q,i)=>{const id=i+1,has_=have.includes(id),b=elem('button','pet');b.style.setProperty('--c',PGRADE[q[2]][1]);b.setAttribute('aria-pressed',mine===id);b.disabled=!has_;b.append(elem('em','',PGRADE[q[2]][0]+(mine===id?' · 데리고 감':'')),elem('i','',has_?q[0]:'❔'),elem('b','',has_?q[1]:'???'),elem('span','',has_?q[3]:''));b.onclick=()=>{equip(id);shop()};return b}))}
+function spin(){if(buying||coins()<PRICE)return;const got=buyPet();buying=true;shop(null);const box=$('sgot'),egg=elem('div','got'),ic=elem('i','chest','🥚');egg.append(ic);box.append(egg);const top=PETS[got.id-1][2];
+ for(let k=0;k<=Math.min(top,3);k++)setTimeout(()=>{egg.style.setProperty('--c',PGRADE[k][1]);ic.classList.remove('hit');void ic.offsetWidth;ic.classList.add('hit');tone(260+k*130,.12,.12,'square')},k*260+80);
+ setTimeout(()=>{buying=false;chime(top+1);shop(got)},Math.min(top,3)*260+500)}
 // weapons evolve after each boss (tier = stage): name, main colour
 const WEAPONS=[[['쇠사슬','#c58bff'],['번개 사슬','#6fd8ff'],['용의 사슬','#ff5ca8']],[['나무 망치','#ffb03a'],['불꽃 망치','#ff6a2a'],['천둥 망치','#ffe93a']],[['나무 활','#5effb0'],['불사조 활','#ff8a3a'],['별빛 활','#8fd8ff']],[['낡은 소총','#cfe8ff'],['황금 리볼버','#ffd447'],['레이저 캐논','#ff5ce0']],[['나무 방패','#ffb08a'],['강철 방패','#9fd0ff'],['성스러운 방패','#fff27a']],[['나무 지팡이','#b48cff'],['얼음 지팡이','#7fe8ff'],['우주 지팡이','#ff7bf0']],[['강철 검','#cfe0ff'],['왕의 검','#ffd447'],['성검 엑스칼리버','#8ff4ff']]];
 const WNAMES={1:['무쇠 도끼','서리 도끼','오딘의 도끼'],8:['마녀 빗자루','저주 빗자루','붉은 달 빗자루'],9:['철 수리검','그림자 수리검','환영 수리검'],4:['M1919 기관총','황금 기관총','폭풍 개틀링'],10:['심지 폭탄','화약 폭탄','초대형 폭탄'],11:['나무 부적','황금 부적','백호 부적'],12:['저승의 창','망자의 이지창','명왕의 이지창'],13:['새싹 요술봉','꽃잎 요술봉','여왕의 요술봉'],14:['사냥꾼의 창','초원의 창','별자리 창']};
@@ -429,10 +459,10 @@ const ITEMS=[['🔥','불꽃 변신',8,'#ff8a3a'],['🌪️','난사 변신',8,'
 const pickKind=()=>{let v=Math.random();return[.25,.26,.23,.08,.18].findIndex(w=>(v-=w)<0)};
 const drop=(x,y,k)=>{if(G.items.length<6)G.items.push({x,y,k:k??pickKind(),life:10})};
 function newGame(stage=1){
- const humans=peers().length?peers().map(p=>({id:p.sameTab?myId:p.peer,u:p.sameTab?uid:p.presence.u,r:HEROES[p.sameTab?myChar:pick_(p.presence.ch)][1],ch:p.sameTab?myChar:pick_(p.presence.ch)})):[{id:myId,r:HEROES[myChar][1],ch:myChar}];
+ const humans=peers().length?peers().map(p=>({id:p.sameTab?myId:p.peer,u:p.sameTab?uid:p.presence.u,pet:p.sameTab?myPet():petId(p.presence.pet),r:HEROES[p.sameTab?myChar:pick_(p.presence.ch)][1],ch:p.sameTab?myChar:pick_(p.presence.ch)})):[{id:myId,r:HEROES[myChar][1],ch:myChar,pet:myPet()}];
  G={id:born+':'+Date.now(),p:{},ev:[],evn:0,mid:0,stage};
  humans.forEach(h=>{h.ch??=[0,7,6][h.r===0?0:h.r===1?1:2];const kept=stage>1&&lastRun&&(lastRun.ups[h.id]||lastRun.ups['r'+h.r]);
-  G.p[h.id]={u:h.u,lives:stage>1?lastRun?.lives?.[h.id]??2:2,ch:h.ch,pet:stage>1?lastRun?.pets?.[h.id]??0:0,role:h.r,ai:!!h.ai,x:0,y:0,up:[0,0,0,0,0,0,0,0,0,0,0],...gear(stage>1?lastRun?.gear?.[h.id]:{}),dc:null,hold:0,picked:0}});
+  G.p[h.id]={u:h.u,lives:stage>1?lastRun?.lives?.[h.id]??2:2,ch:h.ch,pet:h.pet|0,role:h.r,ai:!!h.ai,x:0,y:0,up:[0,0,0,0,0,0,0,0,0,0,0],...gear(stage>1?lastRun?.gear?.[h.id]:{}),dc:null,hold:0,picked:0}});
  setupStage(stage);
 }
 const TUT=['','이동: WASD (휴대폰은 화면 끌기)','공격: 마우스 방향으로 좌클릭을 누르고 있기','충격파 피하기: Space 또는 💨 버튼','필살기: Q 또는 우클릭','떨어진 아이템을 먹고 변신하기','마지막! 장군을 쓰러뜨리세요','튜토리얼 끝! 이제 성으로 쳐들어갑니다'];
@@ -463,10 +493,11 @@ const solo=()=>Object.keys(G.p).length<2,ease=()=>!solo()?1:G.stage<=1?1.8:G.sta
 // turning the phone in the middle of a room stretches the room with it
 function reshape(wd){const ow=W,oh=H;G.wide=wd;setArena(G.stage,wd);const kx=W/ow,ky=H/oh,m=o=>{o.x*=kx;o.y*=ky};[...G.mobs,...G.items,...Object.values(G.p),...G.pals,G.b,me].forEach(m);G.b.tx=G.b.x;G.b.ty=G.b.y;G.b.dash=null;G.eb=[];G.tele=[];G.zones=[];G.hz=[];G.fall=[];G.swords=[];G.shots=[];camSnap=true}
 function setupStage(st){
+ const nopet=1-.06*Math.min(4,(st-1)/3|0);
  G.wide=flat?1:0;setArena(st,G.wide);
  const ps=Object.values(G.p),n=ps.length,hp=Math.round((st<=3?[0,6500+n*2200,13000+n*4200,24000+n*9500][st]:[0,6500+n*2200,13000+n*4200,24000+n*9500][3]*[0,.8,.92,1][theme(st)]*grow(st))*(st===1?.75:st===2?.78:.82)*(n===1?(st===1?.55:st===2?.45:st===3?.52:st<=8?.66:.72):1)*(st<=2?1.15:BOSS_HP));
  Object.assign(G,{stage:st,swords:[],hz:[],fall:[],zones:[],phase:0,pickT:0,door:0,gd:[],ch_:[],t:240,boss:0,over:0,shots:[],combo:[],pals:[],by:null,eb:[],items:[],itemT:5,wave:0,tele:[],mobs:[],next:3,freeze:0,
-  b:{x:W/2,y:300,hp,max:hp,a:0,bind:0,brk:0,cr:gen(st)===3&&ps.some(p=>p.role===1||p.role===6)?[3,3,3]:[0,0,0],kind:gen(st),act:0,spin:0,warn:0,warnK:0,dash:null,walk:0,tx:W/2,ty:300}});
+  b:{x:W/2,y:300,hp:Math.round(hp*nopet),max:Math.round(hp*nopet),a:0,bind:0,brk:0,cr:gen(st)===3&&ps.some(p=>p.role===1||p.role===6)?[3,3,3]:[0,0,0],kind:gen(st),act:0,spin:0,warn:0,warnK:0,dash:null,walk:0,tx:W/2,ty:300}});
  ps.forEach(recalc);G.rainT=3;G.addT=6;ps.forEach((p,i)=>Object.assign(p,{ox:null,vx:0,vy:0,x:W/2+(i-(n-1)/2)*90,y:H-150,hp:maxHp(p),inv:1.5,down:0,rev:0,cd:0,dodge:0,heal:0,fx:[0,0,0,0],sk:0,sc:null,gt:10,sg:99,fh:0,pa:1}));
  ps.forEach(p=>{if(p.lives<=0){p.down=1;p.hp=0}});
  lastRun={stage:st,ups:{},lives:Object.fromEntries(Object.entries(G.p).map(([id,p])=>[id,Math.max(1,p.lives)])),pets:Object.fromEntries(Object.entries(G.p).map(([id,p])=>[id,p.pet]))};for(const[id,p]of Object.entries(G.p))lastRun.ups[id]=lastRun.ups['r'+p.role]=p.up.slice();lastRun.gear=Object.fromEntries(Object.entries(G.p).map(([id,p])=>[id,gear(p)]));
@@ -484,7 +515,7 @@ const ev=(k,x,y,v,ch=0)=>{G.ev.push([++G.evn,k,Math.round(x),Math.round(y),v||0,
 const crystalPos=(b,i)=>{const a=b.a+i*2.094;return{x:b.x+Math.cos(a)*78,y:b.y+Math.sin(a)*66}};
 const alive=()=>Object.values(G.p).filter(p=>!p.down);
 const LINK=140,team=p=>1+.12*Math.min(2,alive().filter(o=>o!==p&&Math.hypot(o.x-p.x,o.y-p.y)<LINK).length);
-function hurtPlayer(p,n=1){if(p.down||p.inv>0)return;if((p.pet&2)&&p.gt>=10){p.gt=0;p.inv=1.1;ev('block',p.x,p.y);return}if(guardLv(p)&&p.sg>=guardEvery(guardLv(p))){p.sg=0;p.inv=1.1;ev('block',p.x,p.y);return}p.hp-=(solo()&&G.stage<=4?1:n)+(G.stage>=12?1:0)+(G.stage>=17?1:0)+(G.stage>=22?1:0)+(G.stage>=30?1:0);p.inv=.75;p.taken=(p.taken||0)+1;ev('ouch',p.x,p.y);if(p.hp<=0){if(has(p,'phoenix')&&p.phx!==G.stage){p.phx=G.stage;p.hp=Math.ceil(maxHp(p)/2);p.inv=2.5;ev('revive',p.x,p.y);return}p.hp=0;p.down=1;p.lives--;ev('down',p.x,p.y)}}
+function hurtPlayer(p,n=1){if(p.down||p.inv>0)return;if(petOf(p.pet).g&&p.gt>=petOf(p.pet).g){p.gt=0;p.inv=1.1;ev('block',p.x,p.y);return}if(guardLv(p)&&p.sg>=guardEvery(guardLv(p))){p.sg=0;p.inv=1.1;ev('block',p.x,p.y);return}p.hp-=(solo()&&G.stage<=4?1:n)+(G.stage>=12?1:0)+(G.stage>=17?1:0)+(G.stage>=22?1:0)+(G.stage>=30?1:0);p.inv=.75;p.taken=(p.taken||0)+1;ev('ouch',p.x,p.y);if(p.hp<=0){if(has(p,'phoenix')&&p.phx!==G.stage){p.phx=G.stage;p.hp=Math.ceil(maxHp(p)/2);p.inv=2.5;ev('revive',p.x,p.y);return}if(petOf(p.pet).r&&!p.pr){p.pr=1;p.hp=Math.ceil(maxHp(p)/2);p.inv=2.5;ev('revive',p.x,p.y);return}p.hp=0;p.down=1;p.lives--;ev('down',p.x,p.y)}}
 function headHit(x,y){if(G.hsT===undefined||Math.abs(G.hsT-G.t)>.25){G.hsT=G.t;ev('head',x,y)}}
 function hurtBoss(dmg,x,y){const b=G.b;if(b.hp<=0)return;if(G.basic&&G.by){if(G.by.hd==='b'){dmg*=2;headHit(b.x,b.y-60)}if(G.by.ch===8)curse(b,G.by,dmg*.22)}if(G.by)G.by.landed=1;const armor=b.kind===3&&b.brk<=0&&b.cr.some(v=>v>0),[v,hard]=crit(x,y-10,Math.round(armor?dmg*.2:b.kind===3?dmg*2:dmg));if(G.by)G.by.dmg=(G.by.dmg||0)+Math.min(v,b.hp);b.hp=Math.max(0,b.hp-v);if(!hard||armor)ev(armor?'tink':'big',x,y,v);if(!b.hp)ev('bossdown',b.x,b.y,gen(G.stage))}
 function hurtMob(m,dmg){if(m.hp<=0)return;if(G.basic&&G.by){if(G.by.hd===String(m.id)){dmg*=2;headHit(m.x,m.y)}if(G.by.ch===8)curse(m,G.by,dmg*.22)}const[d_,hard]=crit(m.x,m.y,dmg);dmg=d_;if(G.by){G.by.landed=1;G.by.dmg=(G.by.dmg||0)+Math.min(dmg,m.hp)}m.hp-=dmg;if(m.hp<=0){ev('pop',m.x,m.y,m.type);if(Math.random()<(m.type>=2?.85:.15))drop(m.x,m.y)}else if(!hard)ev('hit',m.x,m.y,Math.round(dmg))}
@@ -492,7 +523,7 @@ const nearestFoe=p=>{let best=G.boss?G.b:null,d=G.boss?Math.hypot(G.b.x-p.x,G.b.
 function attack(p){
  const b=G.b,boss=!!G.boss,dual=has(p,'twin')&&(p.role===1||p.role===4||p.role===6)?1.45:1;if(p.cd>0||p.down)return;const t=nearestFoe(p);
  // computer allies hit softer and slower than a person
- const power=POW[p.ch]*(1+.35*p.up[0])*(p.ai?.55:1.15)*wpow(p)*(p.ch%4===2?1.15:1)*(p.pet&8?1.12:1)*team(p)*dual*(p.fx[1]>0?2.2/1.7:1),rate=(1+.25*p.up[1])*(p.ch%4===1?1.15:1)*(p.pet&1?1.15:1)*(p.ai?.8:1)*(p.fx[1]>0?1.7:1),skill=p.up[4];
+ const power=POW[p.ch]*(1+.35*p.up[0])*(p.ai?.55:1.15)*wpow(p)*(p.ch%4===2?1.15:1)*(1+(petOf(p.pet).d||0))*team(p)*dual*(p.fx[1]>0?2.2/1.7:1),rate=(1+.25*p.up[1])*(p.ch%4===1?1.15:1)*(1+(petOf(p.pet).a||0))*(p.ai?.8:1)*(p.fx[1]>0?1.7:1),skill=p.up[4];
  const aim=!p.ai&&p.am!=null?p.am:t?Math.atan2(t.y-p.y,t.x-p.x):-1.57,close=(G.boss&&Math.hypot(G.b.x-p.x,G.b.y-p.y)<120)||G.mobs.some(m=>Math.hypot(m.x-p.x,m.y-p.y)<80),[mx,my]=close?[p.x,p.y]:muzzleAt(p,aim),shoot1=(a,k,dmg,v)=>G.shots.push({x:Math.abs(a-aim)<.8?mx:p.x,y:Math.abs(a-aim)<.8?my:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,k,fl:p.fx[0]>0?1:0,dmg:dmg*power,h:p.ch,w:p.up[7]||0,own:p,pc:has(p,'pierce')?1:0,bn:has(p,'bounce')?1:0}),shoot=(a,k,dmg,v)=>{shoot1(a,k,dmg,v);if(has(p,'twin')){const q=G.shots[G.shots.length-1];G.shots.push({...q,x:q.x-Math.sin(a)*16,y:q.y+Math.cos(a)*16,dmg:q.dmg*.55})}};
  const ring=(n,k,dmg)=>{for(let i=0;i<n;i++)shoot(aim+i*6.283/n,k,dmg,520)};
  {// where the second effect of this attack lands: on the foe being aimed at, within the weapon's reach
@@ -534,7 +565,7 @@ function useSkill(p){
  G.by=p;
  if(p.ch===13){const u_=Math.min(3,p.up[4]);(G.gd||(G.gd=[])).push({x:p.x,y:p.y,r:180+22*u_,t:6+p.up[8],tick:0,own:p});p.sk=skillMax(p);ev('garden',p.x,p.y,180+22*u_,p.ch);greatsword(p);exSkill(p);duo(p);return true}
  if(p.ch===14){const a=p.am!=null&&!p.ai?p.am:Math.atan2(t.y-p.y,t.x-p.x);(G.ch_||(G.ch_=[])).push({x:p.x,y:p.y,a,t:.36,hits:new Set(),own:p});p.inv=Math.max(p.inv,1);p.sk=skillMax(p);ev('charge',p.x,p.y,+a.toFixed(2),p.ch);greatsword(p);exSkill(p);duo(p);return true}
- const full=SKILL_POW*(1+.35*p.up[0])*(p.ai?.55:1.15)*wpow(p)*(p.ch%4===2?1.15:1)*(p.pet&8?1.12:1)*team(p)*(1+.15*p.up[8]),power=full*.65,up=p.up[4];
+ const full=SKILL_POW*(1+.35*p.up[0])*(p.ai?.55:1.15)*wpow(p)*(p.ch%4===2?1.15:1)*(1+(petOf(p.pet).d||0))*team(p)*(1+.15*p.up[8]),power=full*.65,up=p.up[4];
  if(p.role===0){if(Math.hypot(t.x-p.x,t.y-p.y)>420||(boss&&b.brk>0))return false;const hold=2.2+Math.min(up,3)*.6;if(boss){b.bind=hold*.35;b.dash=null;G.tele=[];G.next=.4;hurtBoss(350*power/.65,b.x,b.y)}else{G.freeze=hold;G.tele=[];for(const m of G.mobs)hurtMob(m,40*power)}ev('chain',p.x,p.y)}
  else if(p.role===1||p.role===6){const reach=220+30*Math.min(up,3);ev('quake',p.x,p.y,reach,p.ch);
   for(const m of G.mobs)if(Math.hypot(m.x-p.x,m.y-p.y)<reach)hurtMob(m,220*power);
@@ -576,7 +607,7 @@ function heroFx(dt){const b=G.b;
 const whirlR=(ch,up)=>(ch===13?200:175)+20*Math.min(3,up);
 function whirls(dt){
  for(const p of Object.values(G.p)){if(!(p.wh>0))continue;if(p.down){p.wh=0;continue}p.wh-=dt;if(p.wh>2.2+.75*p.up[8])p.inv=Math.max(p.inv,.2);if((p.wt-=dt)>0)continue;p.wt+=.25;
-  const b=G.b,rad=whirlR(p.ch,p.up[4]),full=SKILL_POW*(1+.35*p.up[0])*(p.ai?.55:1.15)*wpow(p)*(p.ch%4===2?1.15:1)*(p.pet&8?1.12:1)*team(p)*(1+.15*p.up[8]);G.by=p;
+  const b=G.b,rad=whirlR(p.ch,p.up[4]),full=SKILL_POW*(1+.35*p.up[0])*(p.ai?.55:1.15)*wpow(p)*(p.ch%4===2?1.15:1)*(1+(petOf(p.pet).d||0))*team(p)*(1+.15*p.up[8]);G.by=p;
   G.eb=G.eb.filter(e=>Math.hypot(e.x-p.x,e.y-p.y)>rad*.3);
   for(const m of G.mobs)if(Math.hypot(m.x-p.x,m.y-p.y)<rad)hurtMob(m,45*full);
   if(G.boss){if(b.kind===3&&b.brk<=0){let hit=false;b.cr.forEach((h,i)=>{const c=crystalPos(b,i);if(!hit&&h>0&&(p.cr=(p.cr||0)+1)%4===0&&Math.hypot(c.x-p.x,c.y-p.y)<rad){hit=true;b.cr[i]--;ev(b.cr[i]?'chip':'shatter',c.x,c.y,b.cr[i]?1:3)}});if(b.cr.every(v=>v<=0)){b.brk=8;b.bind=0;b.dash=null;G.tele=[];ev('break',b.x,b.y)}}
@@ -747,8 +778,8 @@ function step(dt){
  G.t-=dt;G.freeze-=dt;G.clock=(G.clock||0)+dt;rescue(dt);duoStrike(dt);
  for(const p of ps){p.inv-=dt;p.cd-=dt;p.sk-=dt;p.dodge-=dt;
   if(p.down)continue;
-  p.gt+=dt;p.sg+=dt;if((p.pet&4)&&(p.fh+=dt)>=8){p.fh=0;if(p.hp<maxHp(p))p.hp++}
-  if(p.pet&&(p.pa-=dt)<=0){const t=nearestFoe(p);if(t&&Math.hypot(t.x-p.x,t.y-p.y)<430){p.pa=1.5/Math.max(1,[1,2,4,8].filter(m=>p.pet&m).length);const a=Math.atan2(t.y-p.y,t.x-p.x);G.shots.push({x:p.x-30,y:p.y-20,vx:Math.cos(a)*560,vy:Math.sin(a)*560,k:4,dmg:26*wpow(p)*(p.ai?.55:1),own:p})}}
+  p.gt+=dt;p.sg+=dt;if(petOf(p.pet).h&&(p.fh+=dt)>=petOf(p.pet).h){p.fh=0;if(p.hp<maxHp(p))p.hp++}
+  if(p.pet&&(p.pa-=dt)<=0){const t=nearestFoe(p);if(t&&Math.hypot(t.x-p.x,t.y-p.y)<430){p.pa=1.5;const a=Math.atan2(t.y-p.y,t.x-p.x);G.shots.push({x:p.x-30,y:p.y-20,vx:Math.cos(a)*560,vy:Math.sin(a)*560,k:4,dmg:26*wpow(p)*(p.ai?.55:1),own:p})}}
   if(p.up[5]&&(p.heal+=dt*Math.min(3,p.up[5]))>=6){p.heal=0;p.hp=Math.min(maxHp(p),p.hp+1)}
   G.by=p;p.still=Math.hypot(p.vx||0,p.vy||0)<30?(p.still||0)+dt:0;if(p.ai)botThink(p,dt);else if(p.hold){G.basic=1;attack(p);G.basic=0}
   leech(p,dt);relicTick(p,dt);exTick(p,dt);
@@ -871,7 +902,7 @@ function autoTake(p){
  else take(p,best)}
 function applyPick(p,d){if(!G.phase||G.phase>1||p.picked===G.stage||!d)return;take(p,d[1]|0,d[2])}
 // pets now join by themselves every few rooms
-function gift(p){if(G.stage%3||G.stage>12)return;const left=[0,1,2,3].filter(i=>!(p.pet>>i&1));if(left.length){const i=left[Math.random()*left.length|0];p.pet|=1<<i;p.gt=10;ev('pet',p.x,p.y,i,p.ch)}}
+function gift(p){return;if(G.stage%3||G.stage>12)return;const left=[0,1,2,3].filter(i=>!(p.pet>>i&1));if(left.length){const i=left[Math.random()*left.length|0];p.pet|=1<<i;p.gt=10;ev('pet',p.x,p.y,i,p.ch)}}
 function openChests(){G.phase=1;G.pickT=14;for(const p of Object.values(G.p)){gift(p);p.offer=rollChest(p)}}
 // what a landed shot sets off
 function struck(p,x,y,dmg,m){
@@ -967,7 +998,7 @@ function lateJoin(q){const u=q.presence.u;
  // the newest connection of a device wins, even while the old one still lingers
  if(u){const old=Object.keys(G.p).find(k=>k!==myId&&G.p[k].u===u);if(old){(G.stale||(G.stale=new Set())).add(old);leave_(old)}
   const back=G.gone?.[u];if(back){delete G.gone[u];Object.assign(back,{ai:false,dc:null,sc:null,hold:0,inv:3,offer:null,picked:G.phase?back.picked:G.stage});G.p[q.peer]=back;return}}
- const wg=Math.max(0,...Object.values(G.p).map(o=>(o.wg||0)-1)),ch=pick_(q.presence.ch),p={u,lives:2,ch,pet:0,role:HEROES[ch][1],ai:false,up:[0,0,0,0,0,0,0,0,0,0,0],...gear({wg}),dc:null,hold:0,picked:G.stage,
+ const wg=Math.max(0,...Object.values(G.p).map(o=>(o.wg||0)-1)),ch=pick_(q.presence.ch),p={u,lives:2,ch,pet:petId(q.presence.pet),role:HEROES[ch][1],ai:false,up:[0,0,0,0,0,0,0,0,0,0,0],...gear({wg}),dc:null,hold:0,picked:G.stage,
   ox:null,vx:0,vy:0,x:W/2,y:H-150,inv:3,down:0,rev:0,cd:0,dodge:0,heal:0,fx:[0,0,0,0],sk:0,sc:null,gt:10,sg:99,fh:0,pa:1};G.p[q.peer]=p;recalc(p);p.hp=maxHp(p)}
 // friends' positions and buttons arrive through presence
 function readInputs(){
@@ -1052,7 +1083,7 @@ function handle(v){
   if(k==='garden'){const[nm,col]=ULT[13];cry={name:nm,col,at:performance.now()};flash(col,.25);nova(x,y,col,val);sting([[0,0],[4,.1],[7,.2],[12,.3]],.5,'sine')}
   if(k==='charge'){const[nm,col]=ULT[14];cry={name:nm,col,at:performance.now()};flash(col,.3);shake=16;for(let i=0;i<14;i++){const d=i*40;fx.push({x:x+Math.cos(val)*d,y:y+Math.sin(val)*d,ring:60,col,l:.18+i*.025});fx.push({x:x+Math.cos(val)*d,y:y+Math.sin(val)*d,slash:70,a:val,l:.2+i*.02})}tone(120,.4,.3,'sawtooth')}
   if(k==='die'){nova(x,y,'#ffe95a',190);sparks(x,y,'#ffffff',26,520);sparks(x,y,'#ff7a20',22,380);shake=18;tone(80,.45,.35,'sawtooth')}
-  if(k==='clear'){const mine=v.p.find(p=>p[0]===myId);text(camx+vieww/2,camy+viewh*.4,'단계 돌파!','#ffe95a',54,1.5);tone(880,.6,.18,'sine')}
+  if(k==='clear'){if(!view.tu){const n=coinFor(view.st);if(runKey!==view.id){runKey=view.id;runCoins=0}runCoins+=n;localStore('bossCoin',coins()+n);text(x,y+70,`💰 +${n}`,'#ffd447',26,1.4)}const mine=v.p.find(p=>p[0]===myId);text(camx+vieww/2,camy+viewh*.4,'단계 돌파!','#ffe95a',54,1.5);tone(880,.6,.18,'sine')}
   if(k==='tink'){text(x,y-20,val,'#8a86a0',15,.5);burst(x,y,'#8a86a0',2,120)}
   if(k==='big'){fx.push({x,y,flash:60,col:'#ffd040',l:.12});sparks(x,y,'#ffd040',8,520);text(x+rnd(-30,30),y-30,val,'#ffe95a',30);burst(x,y,'#ffe95a',9);tone(300,.08,.05)}
   if(k==='chip'){burst(x,y,'#7ff0ff',14);shake=5;tone(1200,.12,.12)}
@@ -1085,9 +1116,10 @@ function turnPage(){const phone=matchMedia('(pointer:coarse)').matches,tall=inne
 function size(){turnPage();const d=Math.min(lite?1:1.5,devicePixelRatio||1);vw=turned?innerHeight:innerWidth;vh=turned?innerWidth:innerHeight;cv.width=vw*d;cv.height=vh*d;g.setTransform(d,0,0,d,0,0);flat=vw>vh&&vh<600&&!matchMedia('(pointer:fine)').matches;oy=flat?0:50;z=flat?Math.min(vw/760,vh/900):Math.min(vw/620,(vh-50)/860);camSnap=true}
 addEventListener('resize',size);size();
 // the browser scrolls by the glass, not by the turned page, so the lists are scrolled by hand
-for(const id of['menu','pick','gear','scroll','intro']){const el=$(id);let last=null;
+for(const id of['menu','pick','gear','scroll','intro','shop']){const el=$(id);let last=null;
  el.addEventListener('touchstart',e=>{last=turned?e.touches[0].clientX:null},{passive:true});
  el.addEventListener('touchmove',e=>{if(!turned||last===null)return;e.preventDefault();const x=e.touches[0].clientX;el.scrollTop+=x-last;last=x},{passive:false})}
+$('shopbtn').onclick=()=>{$('sgot').replaceChildren();$('shop').hidden=false;$('shop').scrollTop=0;shop()};$('sshut').onclick=()=>{$('shop').hidden=true;menu()};$('sbuy').onclick=spin;
 $('turn').onclick=()=>{wantTurn=!turned;localStore('bossTurn',wantTurn?'1':'0');size()};
 const buttons=()=>{const r=flat?Math.min(40,vh*.105):Math.min(42,vw/9,vh*.06),y=vh-r-14,fine=matchMedia('(pointer:fine)').matches,x=fine?vw/2+r*1.3:vw-r-18;return[[x,y,r*1.1],[x-r*2.7,y,r*.85],[x-r*.4,y-r*2.3,r*.95]]};
 const skipAt=()=>[vw-42,oy+168];
@@ -1143,7 +1175,7 @@ function moveMe(dt){
  const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}if(stuck(view.z,me.x,me.y)){x*=.5;y*=.5}me.mx=x;me.my=y;
  if(me.dash>0){me.dash-=dt;me.x=clamp(me.x+Math.cos(me.da)*1500*dt,R,W-R);me.y=clamp(me.y+Math.sin(me.da)*1500*dt,R,H-R);return}
  if(me.roll>0){x=me.rx*3.6;y=me.ry*3.6}else if(l>.1){me.rx=x/(Math.hypot(x,y)||1);me.ry=y/(Math.hypot(x,y)||1)}
- const sp=195*(1+.15*Math.min(4,myUp(3)))*(mine[16]%4===0?1.15:1)*(view.p.find(p=>p[0]===myId)?.[12]?.some(f=>f[0]===3)?1.35:1)*(mine[20]>0?1.3:1)*(view.ph===3?2.6:1);me.x=clamp(me.x+x*sp*dt,R,W-R);me.y=clamp(me.y+y*sp*dt,R,H-R);
+ const sp=195*(1+.15*Math.min(4,myUp(3)))*(mine[16]%4===0?1.15:1)*(view.p.find(p=>p[0]===myId)?.[12]?.some(f=>f[0]===3)?1.35:1)*(mine[20]>0?1.3:1)*(view.ph===3?2.6:1)*(1+(petOf(mine[17]).m||0));me.x=clamp(me.x+x*sp*dt,R,W-R);me.y=clamp(me.y+y*sp*dt,R,H-R);
 }
 
 /* ---------- draw ---------- */
@@ -1496,7 +1528,7 @@ function ringArc(x,y,r,a,col,w){g.beginPath();g.arc(x,y,r,a+GAP,a-GAP+Math.PI*2)
 // companions circle the hero in the air and trail a little behind
 const flying={};
 function flyPets(id,bits,x,y,now){
- const have=[0,1,2,3].filter(i=>bits>>i&1);
+ const have=PETS[bits-1]?[PETS[bits-1][5]??10+bits]:[];
  return have.map((k,n)=>{
   // each keeps its own side so none of them covers the hero
   const[sx,sy]=[[-46,-26],[46,-30],[-62,18],[62,16]][n],a=now/900+n*1.9,z=Math.sin(a)*.7,tx=x+sx+Math.cos(a)*10,ty=y+sy+z*14;
@@ -1505,6 +1537,7 @@ function flyPets(id,bits,x,y,now){
   f.vx+=((dt?(f.x-ox)/dt:0)-f.vx)*.12;if(Math.abs(f.vx)>18)f.dir=Math.sign(f.vx);f.z=z;return f}).sort((a,b)=>a.z-b.z)}
 function drawPet(f,now){
  const{k,x,y,dir,z}=f,size=.68+z*.08,lift=28+Math.sin(now/260+k*2)*5;
+ if(k>=10){const q=PETS[k-11],c=PGRADE[q[2]][1];g.save();g.translate(x,y-lift+16);glow(0,0,q[2]>=3?30:18,c,q[2]>=3?.6:.35);g.scale(dir*size,size);g.fillStyle='#fff';g.font=(q[2]===4?52:40)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(q[0],0,0);g.restore();return}
  const E='#160e1e',flap=Math.sin(now/(k===2?55:110)),step=Math.sin(now/120)*3;
  // lit from the upper left so the bodies read as round
  const shade=(cx,cy,r)=>{const q=g.createRadialGradient(cx-r*.4,cy-r*.45,r*.05,cx,cy,r*1.15);q.addColorStop(0,'#ffffff99');q.addColorStop(.38,'#ffffff00');q.addColorStop(.68,'#00000000');q.addColorStop(1,'#1a004066');return q};
@@ -1738,8 +1771,8 @@ function weaponCard(mine){const g_=mine[23]||0;if(g_){const b=gearCard(mine,mine
  const b=elem('div','relic g1');b.append(elem('em','','지금 내 무기'),elem('i','','⚔️'),elem('b','',wname(mine[16],mine[1],1)),elem('span','','시작 무기 · 공격력 1배'));return b}
 function statsBox(mine){
  const up=mine[10],it=mine[22]||[],ch=mine[16],pet=mine[17],wg=mine[23]||0,pct=x=>(x>=0?'+':'')+Math.round(x*100)+'%';
- const atk=(1+.35*up[0])*AUTO[tier(view.st)]*(wg===5&&mine[24]?2.5:WM[wg])*(it.includes('glass')?2:1)*(pet&8?1.12:1),
-  spd=(1+.25*up[1])*(pet&1?1.15:1)*(ch%4===1?1.15:1),move=(1+.15*Math.max(-2,Math.min(4,up[3])))*(ch%4===0?1.15:1),shield=Math.min(3,up[6]+(ch===3?1:0));
+ const atk=(1+.35*up[0])*AUTO[tier(view.st)]*(wg===5&&mine[24]?2.5:WM[wg])*(it.includes('glass')?2:1)*(1+(petOf(pet).d||0)),
+  spd=(1+.25*up[1])*(1+(petOf(pet).a||0))*(ch%4===1?1.15:1),move=(1+.15*Math.max(-2,Math.min(4,up[3])))*(ch%4===0?1.15:1),shield=Math.min(3,up[6]+(ch===3?1:0));
  const rows=[['⚔️ 공격력',atk.toFixed(2)+'배'],['🎯 치명타 확률',critRate(it)+'%'],['💥 치명타 피해',(it.includes('dice')?3:2)+'배'],['🩸 흡혈',up[9]?`맞히면 ${LEECH[up[9]]}초마다 +1`:'없음'],
   ['❤️ 체력',`${mine[5]} / ${mine[9]}`],['🩹 재생',up[5]?`${Math.round(6/Math.min(3,up[5]))}초마다 +1`:'없음'],['⚡ 공격 속도',pct(spd-1)],['👟 이동 속도',pct(move-1)],
   ['✨ 스킬 대기',mine[15]+'초'],['🛡️ 방패',shield?`${guardEvery(shield)}초마다 1번 막음`:'없음']];
@@ -1786,6 +1819,7 @@ function menu(){
   b.onclick=()=>{myChar=i;localStore('bossChar',i);room?.presence({ch:i,r:h[1],cr:localStore('bossCrown')||''});menu()};return b}));
  $('best').textContent=+(localStore('bossBest')||0)?`🏆 최고 기록: ${localStore('bossBest')}단계 돌파`+(+(localStore('bossScore')||0)?` · 👑 ${(+localStore('bossScore')).toLocaleString()}점`:''):'';
  const ps=peers();
+ $('shopbtn').textContent=`🛒 펫 상점 · 💰 ${coins().toLocaleString()}`+(myPet()?` · ${PETS[myPet()-1][0]}`:'');
  $('party').textContent=ps.length>1?`함께하는 인원 ${ps.length}명: `+ps.map(p=>(p.sameTab?'나 ':'친구 ')+HEROES[p.sameTab?myChar:pick_(p.presence.ch)][0]).join(' · '):'혼자 도전해요. 친구가 들어오면 같이 싸울 수 있어요.';
  $('tut').hidden=!(isHost()&&ps.length<=1);
  const retry=shownEnd&&lastRun?.failed&&lastRun.stage>1;$('fresh').hidden=!(isHost()&&retry);
@@ -1802,7 +1836,7 @@ function ranking(sb){
 function leave(v){
  playing=false;pickKey=null;$('pick').hidden=true;gearOpen=false;gearKey=null;$('gear').hidden=true;if(lastRun)lastRun.failed=v.o===2;const cleared=v.st-1,record=cleared>+(localStore('bossBest')||0);if(record)localStore('bossBest',cleared);shownEnd=v.id;setTimeout(()=>$('result').scrollIntoView({block:'start'}),60);const h=document.createElement('h2');const hell=v.st>END,pts=(v.won||hell)?Math.round((Math.max(0,v.st-END)*1000+10000)*(v.won?1:.5)):0;
  if(pts){const old=+(localStore('bossScore')||0);if(pts>old)localStore('bossScore',pts)}
- h.textContent=v.won?`👑 마왕 처치! 점수 ${pts.toLocaleString()}점`:hell?`💀 지옥 ${v.st-END}층에서 전멸… 점수 절반 ${pts.toLocaleString()}점`:(record&&cleared?'🏆 새 기록! ':'')+(!v.bs?`💀 ${v.st}단계에서 전멸…`:`💀 ${v.st}단계 ${BOSSES[gen(v.st)]} 체력 ${Math.ceil(v.b[2]/v.b[3]*100)}% 남음`);h.style.color=record&&cleared?'#ffe95a':'#ff9aa8';$('result').replaceChildren(h);if(v.sb&&v.sb.length>1)$('result').append(ranking(v.sb));$('menu').hidden=false;menu();
+ h.textContent=v.won?`👑 마왕 처치! 점수 ${pts.toLocaleString()}점`:hell?`💀 지옥 ${v.st-END}층에서 전멸… 점수 절반 ${pts.toLocaleString()}점`:(record&&cleared?'🏆 새 기록! ':'')+(!v.bs?`💀 ${v.st}단계에서 전멸…`:`💀 ${v.st}단계 ${BOSSES[gen(v.st)]} 체력 ${Math.ceil(v.b[2]/v.b[3]*100)}% 남음`);h.style.color=record&&cleared?'#ffe95a':'#ff9aa8';$('result').replaceChildren(h);if(runKey===v.id&&runCoins){const c_=document.createElement('p');c_.textContent=`💰 이번 판에 ${runCoins} 벌었어요 · 상점에서 펫을 뽑아 보세요`;c_.style.color='#ffd447';$('result').append(c_)}if(v.sb&&v.sb.length>1)$('result').append(ranking(v.sb));$('menu').hidden=false;menu();
 }
 function start(stage){if(!isHost())return;try{ac=ac||new AudioContext();ac.resume()}catch(e){}document.activeElement?.blur();meStage=0;newGame(stage);view=snapshot();enter(view)}
 const alone=()=>peers().length<=1;
