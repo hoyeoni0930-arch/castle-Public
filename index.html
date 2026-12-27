@@ -152,7 +152,7 @@ body.turned #shop .box{width:min(760px,100%)}body.turned #spets{grid-template-co
 <p>괴물의 성에 쳐들어가 <b>방마다 지키는 장군</b>을 쓰러뜨리세요.<br>친구 곁에서 싸우면 <b>협공</b>으로 더 세져요. 어디까지 뚫을까요?</p>
 <div id="heroes"></div>
 <p>장군을 잡으면 <b>보물 상자</b>! 번 <b>💰</b>으로 <b>상점</b>에서 펫을 뽑아요.<br>떨어진 <b>아이템을 먹으면 변신</b>해요: 🔥 🌪️ 💫 ⭐ 💖</p>
-<p style="font-size:11px;opacity:.6;margin:0">업데이트 12/28 11:00</p>
+<p style="font-size:11px;opacity:.6;margin:0">업데이트 12/28 11:10</p>
 <p id="best"></p>
 <p id="party"></p>
 <p id="net" style="font-size:12px;opacity:.85"></p>
@@ -1018,7 +1018,7 @@ function step(dt){
  const people=ps.filter(p=>!p.ai);
  if(!G.over&&!alive().length&&ps.some(p=>p.lives>0)){if((G.back=(G.back??2.2)-dt)<=0){G.back=null;for(const p of ps)if(p.lives>0){p.down=0;p.hp=maxHp(p);p.inv=2.5;ev('revive',p.x,p.y)}G.eb=[];G.tele=[]}return}
  if(G.tut){tutor(dt);return}
- if(!G.over&&(!alive().length||G.t<=0||(people.length&&people.every(p=>p.down&&p.lives<=0)))){G.over=2;ev('lose',b.x,b.y)}
+ if(!G.over&&(!alive().length||(people.length&&people.every(p=>p.down&&p.lives<=0)))){G.over=2;ev('lose',b.x,b.y)}
  else if(G.tut){}
  else if(!G.over&&!G.boss&&!G.mobs.length&&G.wave<2){spawnWave();ev('wave',W/2,H/2,G.wave)}
  else if(!G.over&&!G.boss&&!G.mobs.length){if((G.entry-=dt)>0)return;G.boss=b.kind=G.stage===30&&!G.king?9:gen(G.stage);if(G.stage===30){G.fullHp??=b.max;b.hp=b.max=Math.round(G.fullHp*(G.king?.85:.4));b.act=0;b.warn=0;b.spin=0;b.bind=0;b.cu=null;b.dash=null}G.next=trueBoss(G.stage)?1.6:2.2;{const k=twinK(G.stage);if(k){b.hp=b.max=Math.round(b.max*.75);G.mobs.push({id:'m'+(++G.mid),type:4,k,x:W/2+190,y:300,hp:Math.round(b.max*.9),max:Math.round(b.max*.9),cd:3,stun:0,act:0});b.x=b.tx=W/2-150}}G.freeze=0;G.eb=[];if(!twinK(G.stage))b.x=W/2;b.y=260;ev('boss',b.x,b.y,gen(G.stage))}
@@ -2012,11 +2012,10 @@ function draw(dt){frame=dt;
   for(const[wx,wy,col,sz]of off){const sx=(wx-camx)*z,sy=(wy-camy)*z+oy;if(sx>0&&sx<vw&&sy>oy&&sy<vh)continue;const ex=clamp(sx,22,vw-22),ey=clamp(sy,oy+40,vh-170),a=Math.atan2(sy-ey,sx-ex);g.save();g.translate(ex,ey);g.rotate(a);poly([[sz,0],[-sz*.7,-sz*.8],[-sz*.3,0],[-sz*.7,sz*.8]],col,'#000',2);g.restore()}}
  if(v.bs&&v.al){const on=(now/130|0)%2,col=on?'#ffe600':'#ffffff';g.strokeStyle=on?'#ff1020':'#ff102077';g.lineWidth=16;g.strokeRect(0,oy,vw,vh-oy);g.fillStyle='#7a0010e6';g.fillRect(0,oy+2,vw,52);for(let x=-30+now/10%30;x<vw;x+=30)for(const y of[oy+2,oy+49])poly([[x,y],[x+15,y],[x+9,y+5],[x-6,y+5]],'#ffe600');label(`⚠ 위험! ${MOVES[v.al]} ⚠`,vw/2,oy+28,Math.min(28,vw/13),col)}
  if(v.tu){g.fillStyle='#120a24dd';g.fillRect(0,oy+4,vw,124);g.fillStyle='#ffd447';g.fillRect(0,oy+4,vw,3);g.fillRect(0,oy+125,vw,3);label(v.tu<7?`튜토리얼 ${v.tu}/6${v.tk?'  ✔ 잘했어요!':''}`:'🎉',vw/2,oy+20,13,'#8fffc1');label(TUT[v.tu],vw/2,oy+44,Math.min(20,vw/21),'#ffe95a');TUTD[v.tu].forEach((t,i)=>label(t,vw/2,oy+70+i*20,Math.min(15,vw/27),'#fff'));const[sx,sy]=skipAt();circ(sx,sy,30,'#2b2640ee','#fff6',2);label('건너뛰기',sx,sy,12)}
- const bw=Math.min(vw-90,620),bx=vw/2-bw/2-24;
+ const bw=Math.min(vw-24,620),bx=vw/2-bw/2;
  if(v.bs){gauge('boss'+v.st+(v.kg||0),bx+2,12,bw-4,20,v.b[2]/v.b[3],dt,v.b[6]>0?['#fff6a0','#e0a800']:['#ff7b8a','#b8102c']);label(`${v.tu?'연습 상대':stName(v.st)} · ${v.st>=30?foeName(v.st,v.bs):bossName(v.st)}  ${Math.ceil(v.b[2]).toLocaleString()} / ${v.b[3].toLocaleString()}`,bx+bw/2,22,bw<330?11:13)}
  else label(v.tu?'🎓 튜토리얼':v.ph?`${stName(v.st)} 완료`:`${stName(v.st)} · 남은 적 ${v.m.length}`,bx+bw/2,21,16,'#ffe95a');
  if(!v.tu&&!v.ph&&!v.bs&&v.st<30&&!trueBoss(v.st))label(`보스방까지 ${bossIn(v.st)}단계`,vw/2,oy>90?oy-4:104,12,bossIn(v.st)===1?'#ff8a9a':'#c8b8ff');if((v.cl||[]).length&&!v.ph)label('저주 '+v.cl.map(k=>CURSES[k][0]).join(''),vw/2,104,13,'#d08aff');{const q=pieceLine(v);if(q)label(q,bx+bw+30>vw-60?vw-62:bx+bw+30,46,12,'#ffe27a')}
- if(!v.tu)label(`${v.t/60|0}:${String(v.t%60|0).padStart(2,'0')}`,bx+bw+30,21,16);
  const[a,d,k]=buttons(),r=mine?mine[1]:myRole,sk=mine?mine[14]:0,skm=mine?mine[15]:1;
  if(mine){const gw=Math.min(190,vw*.5),gx=vw/2-gw/2,gy=36;gauge('me',gx,gy,gw,13,mine[5]/mine[9],dt,hpColor(mine[5]/mine[9]));label(`HP ${mine[5]} / ${mine[9]}`,vw/2,gy+7,11);label('❤️'.repeat(Math.max(0,mine[18]))+'🖤'.repeat(2-Math.max(0,mine[18])),gx-28,gy+7,13)}
  circ(a[0],a[1],a[2],hold?'#8a5ce0':'#4a35a8','#fff6',2);label({1:'🪓',4:'🔫',8:'🦇',9:'✴️',10:'💣',11:'📜',12:'🔱',13:'🌷',14:'🗡️'}[v.p.find(p=>p[0]===myId)?.[16]]||ROLES[r][0],a[0],a[1]-6,a[2]*.75);label(wname(v.p.find(p=>p[0]===myId)?.[16],r,v.st),a[0],a[1]+a[2]*.55,12);
