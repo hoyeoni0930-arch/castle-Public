@@ -963,7 +963,9 @@ function snapshot(){const R2=Math.round,b=G.b;return{id:G.id,pz:G.paused?1:0,sm:
 // whoever left is set aside, not handed to the computer, and gets the same hero back
 function leave_(id){const p=G.p[id];if(!p)return;if(p.u)(G.gone||(G.gone={}))[p.u]=p;delete G.p[id]}
 function lateJoin(q){const u=q.presence.u;
- if(u){const here=new Set(peers().map(o=>o.sameTab?myId:o.peer)),old=Object.keys(G.p).find(k=>k!==myId&&G.p[k].u===u&&!here.has(k));if(old)leave_(old);
+ if(G.stale?.has(q.peer))return;
+ // the newest connection of a device wins, even while the old one still lingers
+ if(u){const old=Object.keys(G.p).find(k=>k!==myId&&G.p[k].u===u);if(old){(G.stale||(G.stale=new Set())).add(old);leave_(old)}
   const back=G.gone?.[u];if(back){delete G.gone[u];Object.assign(back,{ai:false,dc:null,sc:null,hold:0,inv:3,offer:null,picked:G.phase?back.picked:G.stage});G.p[q.peer]=back;return}}
  const wg=Math.max(0,...Object.values(G.p).map(o=>(o.wg||0)-1)),ch=pick_(q.presence.ch),p={u,lives:2,ch,pet:0,role:HEROES[ch][1],ai:false,up:[0,0,0,0,0,0,0,0,0,0,0],...gear({wg}),dc:null,hold:0,picked:G.stage,
   ox:null,vx:0,vy:0,x:W/2,y:H-150,inv:3,down:0,rev:0,cd:0,dodge:0,heal:0,fx:[0,0,0,0],sk:0,sc:null,gt:10,sg:99,fh:0,pa:1};G.p[q.peer]=p;recalc(p);p.hp=maxHp(p)}
