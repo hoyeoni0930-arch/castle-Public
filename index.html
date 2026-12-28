@@ -15,8 +15,10 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#0a0810;color:#fff;font-family:system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;width:100%;height:100%}
 #menu{position:fixed;inset:0;display:flex;overflow:auto;background:#0a0810ea;padding:14px}
-#menu[hidden],#pick[hidden],#fresh[hidden],#tut[hidden]{display:none}
+#menu[hidden],#duo[hidden],#back[hidden],#party[hidden],#net[hidden],#wait[hidden],#pick[hidden],#fresh[hidden],#tut[hidden]{display:none}
 #pick{position:fixed;inset:0;display:flex;overflow:auto;background:#0a0810cc;padding:14px}
+#duo{width:100%;background:#2f7bff;color:#fff;padding:13px;font-size:20px;font-weight:800;margin-top:8px}
+#back{width:100%;background:#2b2640;padding:11px;font-size:15px;margin-top:8px}
 #fresh,#tut{width:100%;background:#2b2640;padding:10px;margin-top:8px}
 .box{margin:auto;width:min(390px,100%);text-align:center}
 h1{margin:0 0 6px;font-size:34px;color:#7ff0ff}p{margin:7px 0;line-height:1.55;color:#c8cfea;font-size:14px}
@@ -152,11 +154,14 @@ body.turned #shop .box{width:min(760px,100%)}body.turned #spets{grid-template-co
 <p>괴물의 성에 쳐들어가 <b>방마다 지키는 장군</b>을 쓰러뜨리세요.<br>친구 곁에서 싸우면 <b>협공</b>으로 더 세져요. 어디까지 뚫을까요?</p>
 <div id="heroes"></div>
 <p>장군을 잡으면 <b>보물 상자</b>! 번 <b>💰</b>으로 <b>상점</b>에서 펫을 뽑아요.<br>떨어진 <b>아이템을 먹으면 변신</b>해요: 🔥 🌪️ 💫 ⭐ 💖</p>
-<p style="font-size:11px;opacity:.6;margin:0">업데이트 12/28 15:00</p>
+<p style="font-size:11px;opacity:.6;margin:0">업데이트 12/28 15:30</p>
 <p id="best"></p>
 <p id="party"></p>
 <p id="net" style="font-size:12px;opacity:.85"></p>
-<button id="go">토벌 시작</button>
+<p id="wait" hidden></p>
+<button id="go">혼자 하기</button>
+<button id="duo">👥 온라인으로 친구랑 같이 하기</button>
+<button id="back" hidden>← 혼자 하기로 돌아가기</button>
 <button id="turn" hidden></button>
 <button id="shopbtn"></button>
 <button id="tut">✨ 튜토리얼</button>
@@ -212,7 +217,7 @@ body.turned #shop .box{width:min(760px,100%)}body.turned #spets{grid-template-co
  const room={fast:true,peers:list,connected:()=>ready,onPeers:h=>{cb=h;sig=null;setTimeout(fire,0)},
   presence:async patch=>{for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=JSON.parse(JSON.stringify(patch[k]))}send();fire()}};
  window.claude={use:n=>n!=='room'?Promise.resolve(null):new Promise(res=>{connect();const t=setInterval(()=>{if(me){clearInterval(t);res(room)}},100)})};
- addEventListener('DOMContentLoaded',()=>{const net=document.getElementById('net');if(!net)return;const b=document.createElement('button');b.id='invite';b.textContent='🔗 친구 초대 링크 복사';
+ addEventListener('DOMContentLoaded',()=>{const net=document.getElementById('net');if(!net)return;const b=document.createElement('button');b.id='invite';b.hidden=!location.search.includes('party');b.textContent='🔗 친구 초대 링크 복사';
   b.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);b.textContent='✅ 복사됨! 친구에게 보내세요'}catch(e){prompt('이 주소를 친구에게 보내세요',location.href)}setTimeout(()=>b.textContent='🔗 친구 초대 링크 복사',2500)};net.after(b)});
 })();
 </script>
@@ -260,8 +265,15 @@ let asked=false;
 function netLine(){const on=room&&(room.connected?room.connected():true);
  $('net').textContent=on?'🟢 온라인 연결됨 · 같이 하기 가능':asked?'🔴 온라인 연결 안 됨 · 이 화면에서는 친구와 같이 못 해요':'🟡 온라인 연결 확인 중…'}
 setInterval(netLine,1000);
-(async()=>{try{room=await window.claude?.use('room')}catch(e){}asked=true;if(!room)return;
- room.presence({t0:born,u:uid,r:myRole,ch:myChar,pet:myPet()});room.onPeers(()=>{const s=room.peers().find(p=>p.sameTab);if(s&&!G)myId=s.peer;menu()},()=>{room=null;menu()})})();
+// alone or with friends: nobody is connected, or seen by others, until the friends' button is pressed
+let line=null,wants=false,soloRun=null;
+async function joinParty(){if(wants||playing)return;wants=true;soloRun=lastRun;lastRun=null;shownEnd=null;G=null;view=null;$('result').replaceChildren();try{history.replaceState(null,'',location.pathname+'?party'+location.hash)}catch(e){}menu();
+ if(!line){asked=false;setTimeout(()=>{if(!line){asked=true;menu();netLine()}},9000);try{line=await window.claude?.use('room')}catch(e){}asked=true;if(!line){menu();netLine();return}
+  line.onPeers(()=>{if(!wants)return;const s=line.peers().find(p=>p.sameTab);if(s&&!G)myId=s.peer;menu()},()=>{room=line=null;asked=true;menu()})}
+ if(!wants||playing)return;room=line;const s=line.peers().find(p=>p.sameTab);if(s)myId=s.peer;
+ room.presence({t0:Date.now()+Math.random(),u:uid,r:myRole,ch:myChar,pet:myPet(),cr:localStore('bossCrown')||'',g:null,w:null,out:null});menu();netLine()}
+function leaveParty(){if(!wants||playing)return;wants=false;line?.presence({t0:null,w:null,g:null,x:null,y:null,pk:null,out:null});room=null;G=null;view=null;lastRun=soloRun;shownEnd=lastRun?.failed?'solo':null;$('result').replaceChildren();try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}menu()}
+if(new URLSearchParams(location.search).has('party'))setTimeout(()=>joinParty(),0);
 
 /* ---------- simulation (runs on the host) ---------- */
 /* ---------- sectors: eight kinds of foe, a lieutenant per room and a true boss at the end ---------- */
@@ -2197,10 +2209,12 @@ function menu(){
  $('best').textContent=+(localStore('bossBest')||0)?`🏆 최고 기록: ${stName(+localStore('bossBest'))} 돌파`+(+(localStore('bossScore')||0)?` · 👑 ${(+localStore('bossScore')).toLocaleString()}점`:''):'';
  const ps=peers();
  $('shopbtn').textContent=`🛒 펫 상점 · 💰 ${coins().toLocaleString()}`+(myPet()?` · ${PETS[myPet()-1][0]}`:'');
- $('party').textContent=ps.length>1?`함께하는 인원 ${ps.length}명: `+ps.map(p=>(p.sameTab?'나 ':'친구 ')+HEROES[p.sameTab?myChar:pick_(p.presence.ch)][0]).join(' · '):'혼자 도전해요. 친구가 들어오면 같이 싸울 수 있어요.';
- $('tut').hidden=!(isHost()&&ps.length<=1);
+ $('party').textContent=ps.length>1?`함께하는 인원 ${ps.length}명: `+ps.map(p=>(p.sameTab?'나 ':'친구 ')+HEROES[p.sameTab?myChar:pick_(p.presence.ch)][0]).join(' · '):'지금은 나 혼자 있어요. 친구가 들어오면 여기에 보여요.';
+ $('party').hidden=$('net').hidden=$('back').hidden=!wants;$('duo').hidden=wants;if($('invite'))$('invite').hidden=!wants;
+ $('wait').hidden=!wants||ps.length>1;$('wait').textContent=($('invite')?'친구에게 초대 링크를 보내면 바로 이 대기실로 들어와요.':'친구도 같이 하기 버튼을 누르면 여기로 들어와요.')+' 먼저 시작해도 친구가 나중에 들어올 수 있어요.';
+ $('tut').hidden=wants;
  const retry=shownEnd&&lastRun?.failed&&lastRun.stage>1;$('fresh').hidden=!(isHost()&&retry);
- $('go').disabled=!isHost();$('go').textContent=!isHost()?'방장이 시작하길 기다리는 중…':retry?`${stName(lastRun.stage)}부터 다시`:shownEnd?'다시 도전':'침공 시작';
+ $('go').disabled=!isHost();$('go').disabled=!isHost()||(wants&&!room&&!asked);$('go').textContent=!isHost()?'방장이 시작하길 기다리는 중…':wants?(!room?(asked?'연결 안 됨 · 혼자 시작':'연결하는 중…'):ps.length>1?`${ps.length}명이 같이 시작`:'먼저 시작하기'):retry?`${stName(lastRun.stage)}부터 다시`:'⚔️ 혼자 하기';
 }
 function enter(v){camSnap=true;meStage=v.st;playing=true;seenEv=0;fx=[];const mine=v.p.find(p=>p[0]===myId);me.unset=!mine;if(mine){me.x=mine[3];me.y=mine[4]}me.wd=v.wd;me.cool=0;me.roll=0;hold=false;$('menu').hidden=true}
 function ranking(sb){
@@ -2218,7 +2232,7 @@ function leave(v){
 function start(stage){if(!isHost())return;try{ac=ac||new AudioContext();ac.resume()}catch(e){}document.activeElement?.blur();meStage=0;newGame(stage);view=snapshot();enter(view)}
 const alone=()=>peers().length<=1;
 for(const el of document.querySelectorAll('.book'))el.onclick=()=>{$('scroll').hidden=false;$('scroll').scrollTop=0};$('shut').onclick=()=>$('scroll').hidden=true;$('gearshut').onclick=()=>toggleGear();
-const intro=on=>{$('intro').hidden=!on;$('mbox').hidden=on};$('go').onclick=()=>{if(!localStore('bossTut')&&alone())intro(true);else start(lastRun?.failed?lastRun.stage:1)};$('tut').onclick=()=>{if(alone())intro(true)};$('tgo').onclick=()=>{intro(false);if(alone())startTutorial()};$('tskip').onclick=()=>{intro(false);localStore('bossTut','1');start(1)};$('fresh').onclick=()=>start(1);
+const intro=on=>{$('intro').hidden=!on;$('mbox').hidden=on};$('duo').onclick=()=>joinParty();$('back').onclick=()=>leaveParty();$('go').onclick=()=>{if(!localStore('bossTut')&&!wants)intro(true);else start(lastRun?.failed?lastRun.stage:1)};$('tut').onclick=()=>{if(alone())intro(true)};$('tgo').onclick=()=>{intro(false);if(alone())startTutorial()};$('tskip').onclick=()=>{intro(false);localStore('bossTut','1');start(1)};$('fresh').onclick=()=>start(1);
 addEventListener('pointerdown',()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}},{once:true});
 
 /* ---------- loop ---------- */
