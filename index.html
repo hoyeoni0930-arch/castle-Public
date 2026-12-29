@@ -156,7 +156,7 @@ body.turned #shop .box{width:min(760px,100%)}body.turned #spets{grid-template-co
 <p>괴물의 성에 쳐들어가 <b>방마다 지키는 장군</b>을 쓰러뜨리세요.<br>친구 곁에서 싸우면 <b>협공</b>으로 더 세져요. 어디까지 뚫을까요?</p>
 <div id="heroes"></div>
 <p>장군을 잡으면 <b>보물 상자</b>! 번 <b>💰</b>으로 <b>상점</b>에서 펫을 뽑고 강화해요.<br>떨어진 <b>아이템을 먹으면 변신</b>해요: 🔥 🌪️ 💫 ⭐ 💖</p>
-<p style="font-size:11px;opacity:.6;margin:0">업데이트 12/29 20:44</p>
+<p style="font-size:11px;opacity:.6;margin:0">업데이트 12/29 20:45</p>
 <p id="best"></p>
 <p id="party"></p>
 <p id="net" style="font-size:12px;opacity:.85"></p>
@@ -2267,7 +2267,12 @@ function leave(v){
 }
 function start(stage){if(!isHost())return;try{ac=ac||new AudioContext();ac.resume()}catch(e){}document.activeElement?.blur();meStage=0;newGame(stage);view=snapshot();enter(view)}
 const alone=()=>peers().length<=1;
-for(const el of document.querySelectorAll('.book'))el.onclick=()=>{$('scroll').hidden=false;$('scroll').scrollTop=0};$('shut').onclick=()=>$('scroll').hidden=true;$('gearshut').onclick=()=>toggleGear();
+// the scroll: a knock of the wooden rod and dry paper running out, then back in
+function paper(open){if(!ac||muted)return;const n=9,wood=(at,v)=>{swoop(at,.09,v,open?330:260,120,'triangle');noise(at,.05,v*.8,1500,500,1.5)};
+ if(open)wood(0,.22);noise(.04,.62,.15,open?900:3200,open?3600:800,.7);
+ for(let i=0;i<n;i++){const k=i/(n-1),at=.06+(open?k**1.25:k**.8)*.52+Math.random()*.02,f=(open?1700+k*2600:4300-k*2600)*(.85+Math.random()*.3);noise(at,.05+Math.random()*.05,.18+Math.random()*.16,f,f*.7,2.2)}
+ if(open){swoop(.62,1.1,.07,392,390);swoop(.62,.8,.035,587,585)}else{wood(.62,.3);wood(.72,.16)}}
+for(const el of document.querySelectorAll('.book'))el.onclick=()=>{$('scroll').hidden=false;$('scroll').scrollTop=0;paper(true)};$('shut').onclick=()=>{$('scroll').hidden=true;paper(false)};$('gearshut').onclick=()=>toggleGear();
 const intro=on=>{$('intro').hidden=!on;$('mbox').hidden=on};$('duo').onclick=()=>joinParty();$('back').onclick=()=>leaveParty();$('go').onclick=()=>{if(!localStore('bossTut')&&!wants)intro(true);else start(lastRun?.failed?lastRun.stage:1)};$('tut').onclick=()=>{if(alone())intro(true)};$('tgo').onclick=()=>{intro(false);if(alone())startTutorial()};$('tskip').onclick=()=>{intro(false);localStore('bossTut','1');start(1)};$('fresh').onclick=()=>start(1);
 addEventListener('pointerdown',()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}},{once:true});
 
